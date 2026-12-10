@@ -207,7 +207,12 @@ export function httpApi(base = '', timeoutMs = 8000, token: TokenStore = tokenSt
     sdr: () => json('/api/sdr'),
     websdr: () => json('/api/websdr'),
     aircraftMap: () => json('/api/aircraft-map'),
-    aircraftTransits: () => json('/api/aircraft-transits'),
+    aircraftTransits: async () => {
+      const response = await request('/api/aircraft-transits');
+      return response.status === 204
+        ? { available: false, reason: 'Aircraft forecasts are hidden by station privacy settings.' }
+        : response.json();
+    },
     timeQuality: () => json('/api/time-quality'),
     airband: () => json('/api/airband'),
     clips: () => json('/api/clips'),

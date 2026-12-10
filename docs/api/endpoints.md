@@ -829,11 +829,11 @@ The new web UI: the React app built into `web/dist` (`cd web && corepack pnpm ru
 
 ## GET /api/aircraft-transits
 
-Returns a short-horizon forecast for the station's exact surveyed observer.
+Returns a short-horizon forecast for the station's surveyed observer.
 The output includes issue time, the forecast horizon, predicted disk crossing
 candidates, the two apparent celestial positions and a bounded set of projected
 aircraft paths. Points are `[azimuth, altitude]` in degrees. A candidate includes
 time to closest approach, separation, geometric disk radius and an approximate
 angular uncertainty. The response carries no observer coordinates.
-Hidden and rounded location modes return `available: false`. See
+Hidden mode returns an empty HTTP 204. Rounded mode computes from the rounded station position. See
 [aircraft crossings](../deploy/aircraft-transits.md) for observation limits.

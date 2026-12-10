@@ -2470,3 +2470,9 @@ Added short-horizon aircraft crossing candidates from local readsb data and
 the station ephemeris, an observer-relative all-sky view, and a solar viewing
 acknowledgment. Forecasts are disabled in hidden and rounded location modes.
 Not verified on hardware.
+
+## 2026-12-10 — GT-P080 track quality and privacy
+
+Added an empty hidden-mode response, rounded observer forecasts, independent
+position confirmation, and track maneuver limits. The uncertainty envelope
+grows with forecast lead time.

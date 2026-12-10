@@ -497,7 +497,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Repo | GT-P041 | Verify release bootstrap before station installation | in progress | Offline bootstrap dry run covered. Image build stage and clean-image validation pending. | [#194](https://github.com/nathansottung/gps-time/pull/194) |
 | Web UI | GT-P043 | Split route bundles and add a full-screen clock and offline shell | in progress | Browser-only validation. Secure origin required for offline installation. | [#196](https://github.com/nathansottung/gps-time/pull/196) |
 | Web UI | GT-P050 | PPS history rollups and six-state timeline | in progress | Fixture-tested observed-history windows; Pi validation pending. | |
-| Feature F (aviation) | GT-P080 | Aircraft crossing forecasts and all-sky tracks | in progress | Fixture-tested local 1090 MHz predictions. Pi and real-sky validation pending. | |
+| Feature F (aviation) | GT-P080 | Aircraft crossing forecasts and all-sky tracks | in progress | Fixture-tested 1090 MHz predictions, rounded observer, fresh track pairs and maneuver rejection. Pi validation pending. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |
 | Repo |  | Workflow actions pinned to commit SHAs; CI guard | done |  | [#18](https://github.com/nathansottung/gps-time/pull/18) |

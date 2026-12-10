@@ -24,3 +24,10 @@ test('shows Moon candidates and gates Sun candidates behind the solar acknowledg
   await page.getByRole('checkbox', { name: /Show Sun crossings/ }).check()
   await expect(sun).toBeVisible()
 })
+
+test('an empty privacy response renders no transit plot', async ({ page }) => {
+  await page.route('**/api/aircraft-transits', route => route.fulfill({ status: 204 }))
+  await page.goto('./?source=live#aviation')
+  await expect(page.getByText('Aircraft forecasts are hidden by station privacy settings.')).toBeVisible()
+  await expect(page.getByRole('img', { name: /All-sky aircraft tracks/ })).toHaveCount(0)
+})

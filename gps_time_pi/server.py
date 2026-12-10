@@ -1004,17 +1004,24 @@ class Handler(BaseHTTPRequestHandler):
             elif p == "/api/aircraft-transits":
                 cfg = config.load()
                 site = aircraft_transits.observer_site(cfg)
-                if DEMO_MODE or cfg.get("location_display") != "exact":
-                    self._json({"available": False, "reason": "Forecasts require a live station in exact location mode."})
+                mode = cfg.get("location_display", "exact")
+                if mode == "hidden":
+                    self._send("", "text/plain", code=204, cache="no-store")
+                elif DEMO_MODE:
+                    self._json({"available": False, "reason": "Forecasts require a live station."})
                 elif site is None:
                     self._json({"available": False, "reason": "A station survey with ellipsoid height is required."})
                 else:
                     coordinates = tuple(site[key] for key in ("lat", "lon", "alt_hae"))
-                    result = memo(("aircraft-transits", coordinates), 3.0,
+                    result = memo(("aircraft-transits", mode, coordinates), 3.0,
                                   lambda: aircraft_transits.predict(site, time.time()))
-                    if aircraft_transits.observer_site(config.load()) != site:
-                        result = {"available": False, "reason": "Station location changed; refresh the forecast."}
-                    self._json(result)
+                    latest = config.load()
+                    if latest.get("location_display") == "hidden":
+                        self._send("", "text/plain", code=204, cache="no-store")
+                    elif latest.get("location_display", "exact") != mode or aircraft_transits.observer_site(latest) != site:
+                        self._json({"available": False, "reason": "Station location changed; refresh the forecast."})
+                    else:
+                        self._json(result)
             elif p == "/api/aircraft-map":
                 # Paused only for the map whose dongle the web SDR is running on.
                 active = None if DEMO_MODE else websdr.unit_active()

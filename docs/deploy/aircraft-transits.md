@@ -1,9 +1,10 @@
 # Aircraft crossings of the Moon and Sun
 
 Open **Aviation** on a live station running readsb for 1090 MHz ADS-B.
-The forecast requires an exact-location survey with ellipsoid height and
-the station's installed Sun and Moon ephemeris. In hidden or rounded mode,
-the station returns no forecast or projected tracks. All calculations
+The forecast requires a survey with ellipsoid height and the station's installed Sun and
+Moon ephemeris. Hidden mode returns HTTP 204, with no forecast body or sky
+plot. Rounded mode computes from latitude and longitude rounded to 0.1°
+and ellipsoid height rounded to 10 m. Its times apply to that coarse observer. All calculations
 use local files and need no flight-data service.
 
 The all-sky view shows 360° of azimuth, north at the top and the zenith
@@ -14,7 +15,10 @@ predicted point of closest approach during the next 90 seconds. A
 predicted disk crossing puts the aircraft center within the disk. A
 possible crossing is a near pass inside the search margin. Times are UTC.
 
-The uncertainty is an approximate allowance for motion and track age.
+The angular uncertainty grows with lead time at a fixed reference range.
+A candidate requires two distinct ADS-B positions within the last ten
+seconds. The solver suppresses tracks with a heading change over 8° or
+vertical motion over 1,200 feet per minute.
 Aircraft can turn or climb, and forecasts can change with each update.
 The model does not estimate an aircraft silhouette, ingress/egress
 times, cloud cover or atmospheric refraction. A 978 MHz aircraft without

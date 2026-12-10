@@ -1,14 +1,17 @@
 """Aircraft forecasts use synthetic tracks and an offline observer fixture."""
 
+import http.client
 import math
+import threading
+from http.server import ThreadingHTTPServer
 import unittest
 from unittest.mock import patch
 
-from gps_time_pi import aircraft_transits as transit
+from gps_time_pi import aircraft_transits as transit, server
 
 
 SITE = {"lat": 38.9217, "lon": -77.0669, "alt_hae": 59.0}
-ROW = {"flight": "TEST123", "lat": SITE["lat"], "lon": SITE["lon"], "alt_geom": 10000,
+ROW = {"hex": "123abc", "flight": "TEST123", "lat": SITE["lat"], "lon": SITE["lon"], "alt_geom": 10000,
        "track": 90, "gs": 250, "seen_pos": 0, "geom_rate": 0}
 
 
@@ -23,7 +26,7 @@ class TestForecast(unittest.TestCase):
         vector = ((-1020, 1000, 1000), (100, 0, 0), 0, True)
         with patch.object(transit, "project", return_value=vector):
             candidates, paths = transit.forecast(
-                [ROW], SITE, 0, {"Moon": lambda _: (transit.direction(45, 0), 0.25)}
+                [ROW], SITE, 0, {"Moon": lambda _: (transit.direction(45, 0), 0.25)}, {ROW["hex"]}
             )
         self.assertEqual(candidates[0]["aircraft"], "TEST123")
         self.assertTrue(candidates[0]["centerline_on_disk"])
@@ -37,14 +40,78 @@ class TestForecast(unittest.TestCase):
         self.assertIsNone(transit.project(dict(ROW, alt_geom=None, alt_baro=8000), SITE, 0))
         with patch.object(transit, "project", return_value=((0, 0, 1500), (100, 0, 0), 0, True)):
             candidates, _ = transit.forecast(
-                [ROW], SITE, 0, {"Sun": lambda _: (transit.direction(-45, 0), 0.25)}
+                [ROW], SITE, 0, {"Sun": lambda _: (transit.direction(-45, 0), 0.25)}, {ROW["hex"]}
             )
         self.assertEqual(candidates, [])
 
-    def test_hidden_and_rounded_modes_cannot_select_an_observer(self):
-        for mode in ("hidden", "rounded"):
-            self.assertIsNone(transit.observer_site({"location_display": mode, "site": SITE}))
+    def test_hidden_and_rounded_observers(self):
+        self.assertIsNone(transit.observer_site({"location_display": "hidden", "site": SITE}))
+        self.assertEqual(transit.observer_site({"location_display": "rounded", "site": SITE}),
+                         {"lat": 38.9, "lon": -77.1, "alt_hae": 60})
         self.assertEqual(transit.observer_site({"location_display": "exact", "site": SITE}), SITE)
+
+    def test_uncertainty_grows_over_the_entire_forecast(self):
+        for rate_known in (True, False):
+            margins = [transit.angular_uncertainty(t, 2, 1500, rate_known) for t in (0, 30, 60, 90)]
+            self.assertTrue(all(a < b for a, b in zip(margins, margins[1:])))
+
+    def test_possible_candidate_requires_fresh_distinct_positions(self):
+        history = transit.TrackHistory()
+        fixture = ((-1020, 1000, 1000), (100, 0, 0), 0, True)
+        bodies = {"Moon": lambda _: (transit.direction(45.4, 0), .25)}
+        with patch.object(transit, "project", return_value=fixture):
+            for second, row, expected in (
+                (100, ROW, False),
+                (101, ROW, False),
+                (103, dict(ROW, lon=ROW["lon"] + .001), True),
+                (114, dict(ROW, lon=ROW["lon"] + .002), False),
+            ):
+                rows, confirmed = history.observe([row], second, second)
+                candidates, _ = transit.forecast(rows, SITE, 0, bodies, confirmed)
+                self.assertEqual(bool(candidates), expected)
+                if candidates:
+                    self.assertFalse(candidates[0]["centerline_on_disk"])
+
+    def test_drops_turning_or_climbing_aircraft_and_wraps_heading(self):
+        for previous, updates, expected in (
+            (ROW, {"track": 99}, False),
+            (ROW, {"geom_rate": 1300}, False),
+            (ROW, {"alt_geom": 10100}, False),
+            (dict(ROW, track=358), {"track": 2}, True),
+        ):
+            history = transit.TrackHistory()
+            history.observe([previous], 100, 100)
+            changed = dict(ROW, lon=ROW["lon"] + .001, **updates)
+            rows, confirmed = history.observe([changed], 103, 103)
+            self.assertEqual(bool(rows), expected)
+            self.assertEqual(bool(confirmed), expected)
+
+    def test_hidden_http_is_empty_and_rounded_forecast_uses_only_coarse_site(self):
+        with ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as httpd:
+            worker = threading.Thread(target=httpd.serve_forever)
+            worker.start()
+            try:
+                with patch.object(server, "DEMO_MODE", False), \
+                     patch.object(server, "memo", side_effect=lambda key, ttl, build: build()), \
+                     patch.object(transit, "predict", return_value={"available": True}) as predict:
+                    for mode, status in (("hidden", 204), ("rounded", 200)):
+                        with patch.object(server.config, "load", return_value={"location_display": mode, "site": SITE}):
+                            conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port, timeout=3)
+                            try:
+                                conn.request("GET", "/api/aircraft-transits")
+                                response = conn.getresponse()
+                                self.assertEqual(response.status, status)
+                                payload = response.read()
+                                if mode == "hidden":
+                                    self.assertEqual(payload, b"")
+                                    predict.assert_not_called()
+                            finally:
+                                conn.close()
+                    self.assertEqual(predict.call_args.args[0],
+                                     {"lat": 38.9, "lon": -77.1, "alt_hae": 60})
+            finally:
+                httpd.shutdown()
+                worker.join()
 
     def test_api_returns_sky_coordinates_without_observer_coordinates(self):
         with patch.object(transit.astro, "STATUS", {"available": True}), \
