@@ -2429,3 +2429,9 @@ Pinned direct and transitive station wheels by version and SHA-256.
 The FlightAware and Web SDR installers now require a sole pinned
 primary signing key. Ephemeris verification and other review items
 remain open in the handoff. Not verified on hardware.
+
+## 2026-12-10 — GT-P033 missed-pulse report
+
+Added an offline report of counter increases and overlapping station
+observations. The report keeps resets and unattributed intervals separate.
+Not verified on hardware.
