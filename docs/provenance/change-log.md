@@ -2410,3 +2410,10 @@ preflight in the migration checklist. Not verified on hardware.
 Bounded connection and almanac work, documented station CPU and scheduling
 caps, and added a read-only idle/loaded timing monitor for a second host.
 Not verified on hardware.
+
+## 2026-12-10 — GT-P030 privileged runtime
+
+Moved privileged entry points and the installation interpreter to a
+root-owned runtime. The module supervisor validates station configuration
+before applying it and disables modules if their configuration cannot be
+read safely. Not verified on hardware.

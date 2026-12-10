@@ -339,7 +339,7 @@ chmod 0644 "$ENVFILE"
 install -d -m 0700 "$PWDIR"
 if [ ! -f "$PWDIR/password" ]; then
   # The gate reads this as a credential; with no password line in it, it answers 503 to everything.
-  (umask 077; echo "# No password yet: sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.websdr_gate passwd" > "$PWDIR/password")
+  (umask 077; echo "# No password yet: sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.websdr_gate passwd" > "$PWDIR/password")
 fi
 if [ ! -s "$PWDIR/cookie-key" ]; then
   # Signs "Remember this browser" cookies; a new one (websdr_gate signout-all) signs every browser out.
@@ -376,7 +376,7 @@ elif grep -q '^[^#]' "$PWDIR/password" 2>/dev/null; then
   say "login on, a password is set; \"Remember this browser\" lasts $DAYS days."
 else
   say "login on, but no password yet; until one is set the gate refuses everything. Set it with:"
-  say "  sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.websdr_gate passwd"
+  say "  sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.websdr_gate passwd"
 fi
 say "start it from the Radio page (anyone on the LAN, no token) or: sudo systemctl start gps-time-websdr"
 exit 0

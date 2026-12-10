@@ -22,6 +22,23 @@ from gps_time_pi.modkit.context import CappedStorage, StorageFull
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+class TestPrivilegedUnitPaths(unittest.TestCase):
+    def test_root_units_run_code_only_from_the_trusted_runtime(self):
+        for name in ("gps-time-modules.service", "gps-time-pi-logsync.service", "gps-time-pi-logflush.service", "../gps-time-pi.service"):
+            with self.subTest(name=name):
+                unit = (ROOT / "system" / name).read_text()
+                directives = [line for line in unit.splitlines() if line.startswith(
+                    ("WorkingDirectory=", "ExecStart=", "Environment=GTP_MODULES_DIR=")
+                )]
+                self.assertTrue(directives)
+                for line in directives:
+                    self.assertIn("/opt/gps-time-runtime", line)
+                    self.assertNotIn("/opt/gps-time-pi/", line)
+                if name == "gps-time-modules.service":
+                    self.assertIn("/bin/python -I -m", unit)
+
+
 MANIFEST = """
 name = "{name}"
 version = "0.1.0"

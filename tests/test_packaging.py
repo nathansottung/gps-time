@@ -77,15 +77,15 @@ class TestStaticInvocation(unittest.TestCase):
         code = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
         self.assertNotIn("--break-system-packages", code)
         self.assertNotRegex(code, r"(?m)^\s*pip3? install")
-        self.assertIn('python3 -m venv "$VENV"', code)
-        self.assertIn('"$VENV/bin/python" -m pip install', code)
+        self.assertIn('python3 -I -m venv "$VENV"', code)
+        self.assertIn('"$VENV/bin/python" -I -m pip install', code)
         self.assertIn("-r requirements.txt", code)
-        self.assertIn("VENV=$DEST/venv", code)
+        self.assertIn("VENV=$PROGRAM/venv", code)
 
     def test_service_runs_the_venv_interpreter(self):
         unit = (ROOT / "gps-time-pi.service").read_text(encoding="utf-8")
         execs = re.findall(r"(?m)^ExecStart=(.*)$", unit)
-        self.assertEqual(execs, ["/opt/gps-time-pi/venv/bin/python -m gps_time_pi.server"])
+        self.assertEqual(execs, ["/opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.server"])
 
     def _preflight(self):
         text = (ROOT / "install.sh").read_text(encoding="utf-8")

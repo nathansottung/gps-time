@@ -486,7 +486,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Hardware | GT-P022 | HackerGadgets AIO profile and preflight | done | Generated snippets and sysfs fixtures checked. Not verified on hardware. | |
 | Hardware | GT-P023 | Low-baud GPS and RTC acquisition | in progress | The collector now waits within its existing poll budget for slow gpsd messages. RTC boot labeling remains open. Not verified on hardware. | |
 | Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export, dry run and import with board-specific oscillator history. Not verified on hardware. | |
-| Review | GT-P030 | Separate privileged code from web-writable state | in progress | Migration state and installer ownership hardening done. Root service code and state separation remains open. | |
+| Review | GT-P030 | Separate privileged code from web-writable state | in progress | Privileged code and venv use a root-owned runtime. The supervisor validates station state before use. Not verified on hardware. | |
 | Review | GT-P031 | HTTP request load limits | in progress | Connection and almanac limits, unit caps and an idle/loaded monitor implemented. Not verified on hardware. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |

@@ -18,7 +18,7 @@ One encrypted file carries the station's config, keys, survey and oscillator log
 ## Export, on the old card
 
 ```sh
-sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.migrate export ~/station.gtpmig
+sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.migrate export ~/station.gtpmig
 ```
 
 - **It asks for a passphrase twice** (at least 12 characters). The passphrase is never taken from the command line or the environment.
@@ -31,8 +31,8 @@ After `install.sh` has run on the new card (it creates the users the files belon
 
 ```sh
 sudo systemctl stop gps-time-pi
-sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.migrate import ~/station.gtpmig --dry-run
-sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.migrate import ~/station.gtpmig
+sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.migrate import ~/station.gtpmig --dry-run
+sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.migrate import ~/station.gtpmig
 sudo systemctl start gps-time-pi
 ```
 

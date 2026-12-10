@@ -11,5 +11,5 @@
 | GT-P022 | `gps-time-roadmap` | HackerGadgets profile and hardware preflight | Fixture-tested, hardware pending | [GT-P022](handoff/GT-P022.md) |
 | GT-P023 | `gps-time-roadmap` | Slow gpsd input polling | Partial, fixture-tested | [GT-P023](handoff/GT-P023.md) |
 | GT-P024 | `gt-p024-migration` | Pi 4 to Pi 5 migration guide and fixture | Fixture-tested, hardware pending | [GT-P024](handoff/GT-P024.md) |
-| GT-P030 | `gps-time-roadmap` | Migration state and installer ownership hardening | Partial, fixture-tested | [GT-P030](handoff/GT-P030.md) |
+| GT-P030 | `gt-p030-privileged-runtime` | Root-owned runtime and validated supervisor state | Software checks, Pi validation pending | [GT-P030](handoff/GT-P030.md) |
 | GT-P031 | `gt-p031-load-limits` | Station resource limits and remote timing monitor | Software checks, Pi validation pending | [GT-P031](handoff/GT-P031.md) |

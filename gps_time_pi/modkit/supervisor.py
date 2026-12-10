@@ -21,6 +21,7 @@ enables modules one by one ("modules_enabled"; settings.py).
 import json
 import os
 import signal
+import stat
 import sys
 import tempfile
 import threading
@@ -61,15 +62,35 @@ def module_settings(cfg):
 
 def read_config():
     """A fresh read of the config file (never written here); None if unreadable."""
+    max_bytes = 2 * 1024 * 1024
     try:
-        return dict(config.DEFAULTS, **config._read_json(config._PATH))
-    except (OSError, ValueError):
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        if Path(config._PATH).is_symlink():
+            return None
+        with os.fdopen(os.open(config._PATH, flags), "rb") as stream:
+            meta = os.fstat(stream.fileno())
+            if not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1 or meta.st_size > max_bytes:
+                return None
+            raw = stream.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            return None
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            return None
+        cfg = dict(config.DEFAULTS, **data)
+        if cfg.get("location_display") not in ("exact", "rounded", "hidden"):
+            return None
+        for key in ("site", "module_config", "module_limits"):
+            if cfg.get(key) is not None and not isinstance(cfg[key], dict):
+                return None
+        return cfg
+    except (OSError, ValueError, RecursionError):
         return None
 
 
 def config_mtime():
     try:
-        return os.stat(config._PATH).st_mtime_ns
+        return os.lstat(config._PATH).st_mtime_ns
     except OSError:
         return None
 
@@ -92,7 +113,8 @@ def make_host(current, emit):
 
 
 def main():
-    held = {"cfg": config.load()}
+    fallback = dict(config.DEFAULTS, location_display="hidden")
+    held = {"cfg": read_config() or fallback}
     mtime = config_mtime()
     latest = {}
 
@@ -107,15 +129,15 @@ def main():
         m = config_mtime()
         if m != mtime:
             mtime = m
-            fresh = read_config()
-            if fresh is not None and module_settings(fresh) != module_settings(held["cfg"]):
+            fresh = read_config() or fallback
+            if module_settings(fresh) != module_settings(held["cfg"]):
                 host.stop()
                 held["cfg"] = fresh
                 keep = set(loader.enabled_from_config(fresh))
                 for k in [k for k in latest if k not in keep]:
                     del latest[k]
                 host = make_host(lambda: held["cfg"], emit)
-            elif fresh is not None:
+            else:
                 held["cfg"] = fresh    # e.g. the privacy mode changed; site() reads it on the next push
         publish(RUN_DIR / "status.json", {"updated": time.time(), "enabled": loader.enabled_from_config(held["cfg"]),
                                           "modules": host.status(),

@@ -165,7 +165,7 @@ class TestScriptText(unittest.TestCase):
 
     def test_units_unchanged(self):
         svc = (ROOT / "system" / "gps-time-pi-logflush.service").read_text(encoding="utf-8")
-        self.assertIn("ExecStart=/bin/bash /opt/gps-time-pi/scripts/logsync.sh flush", svc)
+        self.assertIn("ExecStart=/bin/bash /opt/gps-time-runtime/scripts/logsync.sh flush", svc)
         timer = (ROOT / "system" / "gps-time-pi-logflush.timer").read_text(encoding="utf-8")
         self.assertIn("OnUnitActiveSec=1h", timer)
 
