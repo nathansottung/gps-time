@@ -9,6 +9,7 @@ Every spec item, roadmap feature and independent-review finding, with its status
 
 Last updated: 2026-11-04 (fix/readsb-rtlsdr-rc9, #179): readsb built from wiedehopf's source with RTL-SDR support and checked before it's enabled, SoapySDR's RTL-SDR driver checked for dump978-fa, the 978 MHz map card on Aviation, and v1.6.0-rc.9 tagged; the formal soak still waits for the antenna move; the next-5 list is unchanged.
 
+The station UI favicon fix is tracked in the [run log](RUNLOG.md).
 The [implementation plan](IMPLEMENTATION_PLAN.md) orders upcoming work. See the [run log](RUNLOG.md) for branch progress. The pre-public re-check row is pending in [#183](https://github.com/nathansottung/gps-time/pull/183).
 
 ## Next 5 tasks, in order

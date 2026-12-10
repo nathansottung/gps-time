@@ -2,6 +2,7 @@
 
 | Prompt | Branch | Scope | State | Handoff |
 |---|---|---|---|---|
+| Favicon | `fix/station-favicon` | Serve the local station icon | Fix prepared | [Station favicon](handoff/STATION-FAVICON.md) |
 | GT-P001 | `gps-time-roadmap` | Plan, agent workflow and decision ledger | Prepared locally | [GT-P001](handoff/GT-P001.md) |
 | GT-P002 | `gps-time-roadmap` | Community, module maturity and radio docs | Prepared locally | [GT-P002](handoff/GT-P002.md) |
 | GT-P010 | `gps-time-roadmap` | Decoder startup and tar1090 data availability | Fixture-tested, hardware pending | [GT-P010](handoff/GT-P010.md) |
