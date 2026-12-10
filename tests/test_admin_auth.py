@@ -418,7 +418,7 @@ class TestDeploymentFiles(unittest.TestCase):
         sh = (ROOT / "install.sh").read_text()
         self.assertIn("useradd --system", sh)
         self.assertIn("/etc/polkit-1/rules.d/50-gps-time-pi.rules", sh)
-        self.assertIn("python3 -m gps_time_pi.admin_token", sh)
+        self.assertIn('"$VENV/bin/python" -I -m gps_time_pi.admin_token', sh)
         self.assertIn('chmod 1775 "$DEST"', sh)
 
 
