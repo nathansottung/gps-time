@@ -2399,3 +2399,8 @@ hardware.
 
 Added an idle socket timeout and moved POST routing and header checks before
 body reads. Station load validation remains open. Not verified on hardware.
+
+## 2026-12-10 — GT-P024 migration verification
+
+Added dry-run coverage to the Pi 4-to-Pi 5 fixture and linked the target-board
+preflight in the migration checklist. Not verified on hardware.

@@ -95,6 +95,10 @@ class TestMigrate(unittest.TestCase):
             f"model={old_identity['model']}\n" + ",".join(oscillator.COLUMNS) + "\n"
         )
         self.export()
+        _, plan = mg.import_(self.file, PASS, self.new, self.new_etc,
+                             dry_run=True, running=lambda: False)
+        self.assertIn(("oscillator-log.csv", "oscillator", "added"), plan)
+        self.assertFalse((self.new / old_log.name).exists())
         mg.import_(self.file, PASS, self.new, self.new_etc, running=lambda: False)
         imported_log = self.new / old_log.name
         pi5_log = oscillator.Log(path=str(imported_log), identity=new_identity)

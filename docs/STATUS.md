@@ -485,7 +485,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Hardware | GT-P020 | Profile-specific PPS pin configuration | done | GTP_PPS_GPIO and CLI overrides are covered by generator fixtures. Not verified on hardware. | |
 | Hardware | GT-P022 | HackerGadgets AIO profile and preflight | done | Generated snippets and sysfs fixtures checked. Not verified on hardware. | |
 | Hardware | GT-P023 | Low-baud GPS and RTC acquisition | in progress | The collector now waits within its existing poll budget for slow gpsd messages. RTC boot labeling remains open. Not verified on hardware. | |
-| Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export and import with board-specific oscillator history. Not verified on hardware. | |
+| Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export, dry run and import with board-specific oscillator history. Not verified on hardware. | |
 | Review | GT-P030 | Separate privileged code from web-writable state | in progress | Migration state and installer ownership hardening done. Root service code and state separation remains open. | |
 | Review | GT-P031 | HTTP request load limits | in progress | POST header preflight and socket idle timeout implemented. Connection caps and station load validation remain open. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |

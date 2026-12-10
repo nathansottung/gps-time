@@ -54,6 +54,8 @@ sudo systemctl start gps-time-pi
 1. Export the encrypted archive on the Pi 4 and save it outside the station.
 2. Prepare the Pi 5 with its own OS and [hardware profile](../HARDWARE-PROFILES.md).
    Check the UART, PPS source, RTC and any SDR assignments before import.
+   For the HackerGadgets board, use the [HAT preflight](hackergadgets-aio.md).
+   Boot overlays, chrony settings and gpsd configuration belong to the new board.
 3. Stop the new station service, use the import dry run, and check its file list.
 4. Import and start the Pi 5. Confirm the survey, privacy mode and station key
    moved. The Pi 4 oscillator log should be set aside on first startup and the

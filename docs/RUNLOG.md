@@ -10,6 +10,6 @@
 | GT-P021 | `gps-time-roadmap` | Pi 5 generator and board diagnostics | Partial, fixture-tested | [GT-P021](handoff/GT-P021.md) |
 | GT-P022 | `gps-time-roadmap` | HackerGadgets profile and hardware preflight | Fixture-tested, hardware pending | [GT-P022](handoff/GT-P022.md) |
 | GT-P023 | `gps-time-roadmap` | Slow gpsd input polling | Partial, fixture-tested | [GT-P023](handoff/GT-P023.md) |
-| GT-P024 | `gps-time-roadmap` | Pi 4 to Pi 5 migration guide and fixture | Fixture-tested, hardware pending | [GT-P024](handoff/GT-P024.md) |
+| GT-P024 | `gt-p024-migration` | Pi 4 to Pi 5 migration guide and fixture | Fixture-tested, hardware pending | [GT-P024](handoff/GT-P024.md) |
 | GT-P030 | `gps-time-roadmap` | Migration state and installer ownership hardening | Partial, fixture-tested | [GT-P030](handoff/GT-P030.md) |
 | GT-P031 | `gps-time-roadmap` | HTTP request intake limits | Partial, fixture-tested | [GT-P031](handoff/GT-P031.md) |
