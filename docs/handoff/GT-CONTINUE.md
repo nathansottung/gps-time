@@ -20,7 +20,19 @@ been performed.
 | `gt-p041-verified-bootstrap` | `gt-p040-docs-site` | [#194](https://github.com/nathansottung/gps-time/pull/194) |
 | `gt-p042-signing-decision` | `gt-p041-verified-bootstrap` | [#195](https://github.com/nathansottung/gps-time/pull/195) |
 | `gt-p043-web-bundle` | `gt-p042-signing-decision` | [#196](https://github.com/nathansottung/gps-time/pull/196) |
-| `gt-p050-pps-history` | `gt-p043-web-bundle` | See the integration PR's stack |
+| `gt-p050-pps-history` | `gt-p043-web-bundle` | [#197](https://github.com/nathansottung/gps-time/pull/197) |
+| `gt-p080-aircraft-transits` | `gt-p050-pps-history` | [#198](https://github.com/nathansottung/gps-time/pull/198) |
+| `gt-p080-followups` | `gt-p080-aircraft-transits` | [#199](https://github.com/nathansottung/gps-time/pull/199) |
+| `gt-p081-sky-transits` | `gt-p080-followups` | [GT-P081 handoff](GT-P081.md) |
+| `gt-p082-solar-extras` | `gt-p081-sky-transits` | [GT-P082 handoff](GT-P082.md) |
+| `gt-p090-weather-receivers` | `gt-p082-solar-extras` | [GT-P090 handoff](GT-P090.md) |
+| `gt-p091-lookback` | `gt-p090-weather-receivers` | [GT-P091 handoff](GT-P091.md) |
+| `gt-p092-event-analysis` | `gt-p091-lookback` | [GT-P092 handoff](GT-P092.md) |
+| `gt-p093-data-packs` | `gt-p092-event-analysis` | [GT-P093 handoff](GT-P093.md) |
+| `gt-p094-clock-fit` | `gt-p093-data-packs` | [GT-P094 handoff](GT-P094.md) |
+| `gt-p095-mlat-fixtures` | `gt-p094-clock-fit` | [GT-P095 handoff](GT-P095.md) |
+| `gt-p102-thunder-range` | `gt-p095-mlat-fixtures` | [GT-P102 handoff](GT-P102.md) |
+| `gt-p105-desktop-tray` | `gt-p102-thunder-range` | [GT-P105 handoff](GT-P105.md) |
 
 Resolve fixes on their original branches, then merge them upward normally.
 Review from the bottom to the top. When the accepted stack and GitHub
@@ -40,9 +52,8 @@ server's `/app/` route, including the previously failing 360 px overview.
 
 ## Next work and owner dependencies
 
-- Start GT-P051 from `gt-p050-pps-history`. Continue stability persistence,
-  TIE/MTIE, integrity and diagnostics in the order in the implementation
-  plan. Keep persistence away from the PPS poller.
+- GT-P051–GT-P079 remain open below the transit work. Put future fixes on their
+  applicable branches and merge upward. Keep persistence away from the PPS poller.
 - Validate GT-P024 migration, GT-P031 timing under normal load, and GT-P030
   upgrade and rollback on a Pi. Gate H still requires the Pi 5/HAT and the
   owner-run 72-hour soak.
@@ -63,3 +74,30 @@ GT-P050 branch at the owner's request. GT-P051 through GT-P079 remain open.
 Use the [GT-P080 handoff](GT-P080.md) for the reader data requirements and
 hardware validation. The built-in all-sky view shipped in this branch.
 A native Stellarium bridge remains future work.
+
+
+## Phase 8 remainder
+
+- Validate the aircraft track limits and freshness on a live receiver.
+- GT-P081 needs an owner-selected radiosonde source and its data contract.
+- GT-P082 still needs WMM coefficients and a global greyline overlay.
+
+## Phase 9 remainder
+
+- GT-P091 needs owner-approved acquisition streams, capture budgets and key
+  provisioning before signed tasking and dashboard audit wiring.
+- GT-P092 needs real sensor propagation calibration. GT-P093 needs selected
+  redistributable datasets and consumers.
+- GT-P094 and GT-P095 provide offline fixtures. RF hardware capture,
+  timestamp calibration, uncertainty ellipses, reference catalogs, trust
+  clusters and coordinated trials remain open.
+
+## Phase 10 remainder
+
+- GT-P100 and GT-P101 are held pending confirmation of the earlier owner
+  instruction to stop before NTS/PTP.
+- GT-P102 has a modeled acoustic range. Weather and VLF drivers, bearing
+  and distributed timing remain open.
+- GT-P103 needs device and format selection for the proposed sensor suite.
+- GT-P104 needs partner selection, terms and sample payloads.
+- GT-P105 needs a supported tray environment and packaging validation.
