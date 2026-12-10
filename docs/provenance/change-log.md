@@ -2495,3 +2495,7 @@ ZED-F9 receiver snippet settings into declarative receiver manifests.
 ## GT-P091 — Bounded UTC look-back buffer
 
 Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../handoff/GT-P091.md).
+
+## GT-P092 — Coordinator event picking, correlation and grid location
+
+Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT-P092.md).

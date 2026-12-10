@@ -16,6 +16,8 @@ Release signing is waiting on the [GT-P042 tool choice](handoff/GT-P042.md).
 
 - GT-P091 — Bounded UTC look-back buffer. Fixture-tested buffer; capture policy and dashboard pending. [GT-P091](handoff/GT-P091.md)
 
+- GT-P092 — Coordinator event picking, correlation and grid location. Synthetic fixture passes; field calibration pending. [GT-P092](handoff/GT-P092.md)
+
 ## Next 5 tasks, in order
 
 Re-ordered 2026-10-26 (#124): item 1, the rc.11 soak run, is done (clean; v1.4.0 tagged), leaving five items. Earlier, 2026-10-21 (#114): the trained oscillator profile came in as item 6 (owner). Earlier the same day (#110): the module architecture spec came in as item 5, joined by the observation format (#111). Earlier, 2026-10-21 (#99): legacy removal step 7 was done (with 8 and 9), leaving four items. Earlier, 2026-10-19 (#98): the two done items (chrony history semantics, #93; bounded tracking log, #72) left the list, and the dual-band receiver profile came in as next (owner).
