@@ -8,7 +8,7 @@ export function SatelliteTransitCard() {
   const [result, setResult] = useState<SatelliteTransitForecast>();
   const [pending, setPending] = useState(false);
   const [solar, setSolar] = useState(false);
-  if (core.data?.location_display === 'hidden') return null;
+  if (core.data?.location?.mode === 'hidden') return null;
 
   async function forecast(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
