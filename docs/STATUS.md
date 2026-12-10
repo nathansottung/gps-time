@@ -9,6 +9,8 @@ Every spec item, roadmap feature and independent-review finding, with its status
 
 Last updated: 2026-11-04 (fix/readsb-rtlsdr-rc9, #179): readsb built from wiedehopf's source with RTL-SDR support and checked before it's enabled, SoapySDR's RTL-SDR driver checked for dump978-fa, the 978 MHz map card on Aviation, and v1.6.0-rc.9 tagged; the formal soak still waits for the antenna move; the next-5 list is unchanged.
 
+The station UI favicon fix is tracked in the [run log](RUNLOG.md).
+
 ## Next 5 tasks, in order
 
 Re-ordered 2026-10-26 (#124): item 1, the rc.11 soak run, is done (clean; v1.4.0 tagged), leaving five items. Earlier, 2026-10-21 (#114): the trained oscillator profile came in as item 6 (owner). Earlier the same day (#110): the module architecture spec came in as item 5, joined by the observation format (#111). Earlier, 2026-10-21 (#99): legacy removal step 7 was done (with 8 and 9), leaving four items. Earlier, 2026-10-19 (#98): the two done items (chrony history semantics, #93; bounded tracking log, #72) left the list, and the dual-band receiver profile came in as next (owner).
