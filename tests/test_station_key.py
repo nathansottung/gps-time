@@ -153,7 +153,7 @@ class TestStationKey(unittest.TestCase):
 class TestInstall(unittest.TestCase):
     def test_installer_generates_the_key_for_the_service_user(self):
         install = (ROOT / "install.sh").read_text(encoding="utf-8")
-        self.assertIn('"$VENV/bin/python" -m gps_time_pi.station_key --path "$DEST/station-key" generate --owner gps-time',
+        self.assertIn('"$VENV/bin/python" -I -m gps_time_pi.station_key --path "$DEST/station-key" generate --owner gps-time',
                       install)
 
     def test_modules_are_denied_the_key(self):
