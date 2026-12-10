@@ -488,14 +488,14 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Hardware | GT-P020 | Profile-specific PPS pin configuration | done | GTP_PPS_GPIO and CLI overrides are covered by generator fixtures. Not verified on hardware. | |
 | Hardware | GT-P022 | HackerGadgets AIO profile and preflight | done | Generated snippets and sysfs fixtures checked. Not verified on hardware. | |
 | Hardware | GT-P023 | Low-baud GPS and RTC acquisition | in progress | The collector now waits within its existing poll budget for slow gpsd messages. RTC boot labeling remains open. Not verified on hardware. | |
-| Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export, dry run and import with board-specific oscillator history. Not verified on hardware. | |
-| Review | GT-P030 | Separate privileged code from web-writable state | in progress | Privileged code and venv use a root-owned runtime. The supervisor validates station state before use. Not verified on hardware. | |
-| Review | GT-P031 | HTTP request load limits | in progress | Connection and almanac limits, unit caps and an idle/loaded monitor implemented. Not verified on hardware. | |
-| Review | GT-P032 | Dependency integrity and low-priority review items | in progress | Pinned wheels and sole-primary APT key verification. Ephemeris and module OS-user decisions pending. | |
-| Hardware | GT-P033 | Report missed PPS counter increases alongside station activity | done | Synthetic timestamps exercised. Historical 176-pulse capture pending. | |
-| Repo | GT-P040 | Build the documentation site in CI | in progress | MkDocs Material build verified locally. Owner Pages setup and publication pending. | |
-| Repo | GT-P041 | Verify release bootstrap before station installation | in progress | Offline bootstrap dry run covered. Image build stage and clean-image validation pending. | |
-| Web UI | GT-P043 | Split route bundles and add a full-screen clock and offline shell | in progress | Browser-only validation. Secure origin required for offline installation. | |
+| Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export, dry run and import with board-specific oscillator history. Not verified on hardware. | [#187](https://github.com/nathansottung/gps-time/pull/187) |
+| Review | GT-P030 | Separate privileged code from web-writable state | in progress | Privileged code and venv use a root-owned runtime. The supervisor validates station state before use. Not verified on hardware. | [#190](https://github.com/nathansottung/gps-time/pull/190) |
+| Review | GT-P031 | HTTP request load limits | in progress | Connection and almanac limits, unit caps and an idle/loaded monitor implemented. Not verified on hardware. | [#189](https://github.com/nathansottung/gps-time/pull/189) |
+| Review | GT-P032 | Dependency integrity and low-priority review items | in progress | Pinned wheels and sole-primary APT key verification. Ephemeris and module OS-user decisions pending. | [#191](https://github.com/nathansottung/gps-time/pull/191) |
+| Hardware | GT-P033 | Report missed PPS counter increases alongside station activity | done | Synthetic timestamps exercised. Historical 176-pulse capture pending. | [#192](https://github.com/nathansottung/gps-time/pull/192) |
+| Repo | GT-P040 | Build the documentation site in CI | in progress | MkDocs Material build verified locally. Owner Pages setup and publication pending. | [#193](https://github.com/nathansottung/gps-time/pull/193) |
+| Repo | GT-P041 | Verify release bootstrap before station installation | in progress | Offline bootstrap dry run covered. Image build stage and clean-image validation pending. | [#194](https://github.com/nathansottung/gps-time/pull/194) |
+| Web UI | GT-P043 | Split route bundles and add a full-screen clock and offline shell | in progress | Browser-only validation. Secure origin required for offline installation. | [#196](https://github.com/nathansottung/gps-time/pull/196) |
 | Web UI | GT-P050 | PPS history rollups and six-state timeline | in progress | Fixture-tested observed-history windows; Pi validation pending. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |

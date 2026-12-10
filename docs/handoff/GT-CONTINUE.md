@@ -19,7 +19,7 @@ been performed.
 | `gt-p040-docs-site` | `gt-p033-missed-pulse-report` | [#193](https://github.com/nathansottung/gps-time/pull/193) |
 | `gt-p041-verified-bootstrap` | `gt-p040-docs-site` | [#194](https://github.com/nathansottung/gps-time/pull/194) |
 | `gt-p042-signing-decision` | `gt-p041-verified-bootstrap` | [#195](https://github.com/nathansottung/gps-time/pull/195) |
-| `gt-p043-web-bundle` | `gt-p042-signing-decision` | See the integration PR's stack |
+| `gt-p043-web-bundle` | `gt-p042-signing-decision` | [#196](https://github.com/nathansottung/gps-time/pull/196) |
 | `gt-p050-pps-history` | `gt-p043-web-bundle` | See the integration PR's stack |
 
 Resolve fixes on their original branches, then merge them upward normally.
