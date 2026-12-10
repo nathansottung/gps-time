@@ -2486,3 +2486,8 @@ and Moon disk checks and a camera-field trail. Radiosonde support is pending.
 
 Added modeled solar time, geometry, irradiance, energy and seasons, plus a
 local civil greyline indicator and privacy-aware Maidenhead locator.
+
+## 2026-12-10 — GT-P090 weather module and receiver profiles
+
+Added a local weather observation example and moved the HackerGadgets and
+ZED-F9 receiver snippet settings into declarative receiver manifests.
