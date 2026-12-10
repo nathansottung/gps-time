@@ -2515,3 +2515,7 @@ Synthetic fixture passes; reference catalog and trust modules pending. See [hand
 ## GT-P102 — Modeled acoustic thunder range from paired timestamps
 
 Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../handoff/GT-P102.md).
+
+## GT-P105 — Optional desktop tray launcher and plan
+
+URL tests pass; native desktop testing pending. See [handoff](../handoff/GT-P105.md).
