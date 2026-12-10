@@ -97,14 +97,6 @@ def web_file(rel):
     return full, ctype, cache
 
 
-def cpu_temp():
-    try:
-        with open("/sys/class/thermal/thermal_zone0/temp") as f:
-            return round(int(f.read()) / 1000, 1)
-    except Exception:  # noqa: BLE001
-        return None
-
-
 PRIVACY_HIDDEN_REASON = ("Location is hidden by the station's privacy setting. Sun, moon and sky "
                          "times would reveal the station's position, so they are not computed.")
 
@@ -162,7 +154,7 @@ def core_api():
         "timezone": localtime.display_zone(cfg, cfg.get("site") or snap["live"]),
         "astro_available": astro.STATUS["available"],
         "astro_reason": astro.STATUS["reason"],     # why not, when unavailable; None when available
-        "cpu_temp_c": cpu_temp(),
+        "cpu_temp_c": system.cpu_temp(),
         "versions": {
             "app": __version__,
             "chrony": chrony.version(),
@@ -719,13 +711,15 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"ok": True, "all": body.get("all") is True, **({"simulated": True} if DEMO_MODE else {})},
                    headers={"Set-Cookie": security.SIGNED_OUT_COOKIE})
 
-    def _send(self, body, ctype, code=200, cache=None):
+    def _send(self, body, ctype, code=200, cache=None, headers=None):
         data = body if isinstance(body, bytes) else body.encode()
         self.send_response(code)
         charset = ctype.startswith("text") or "json" in ctype or ctype == "application/javascript"
         self.send_header("Content-Type", ctype + ("; charset=utf-8" if charset else ""))
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache or ("no-store" if "json" in ctype or ctype.startswith("text/html") else "max-age=300"))
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(data)
 
@@ -758,11 +752,15 @@ class Handler(BaseHTTPRequestHandler):
     def _map(self, rel, site="tar1090"):
         """An aircraft map: the decoder's data (receiver.json by the privacy mode), else the static page."""
         if rel.startswith("data/"):
-            body = tar1090.data(rel[len("data/"):], config.load(), site=site)
-            if body is None:
-                self.send_error(404)
-            else:
+            name = rel[len("data/"):]
+            body = tar1090.data(name, config.load(), site=site)
+            if body is not None:
                 self._send(body, "application/json")
+            elif site == "tar1090" and tar1090.DATA_RE.fullmatch(name) and tar1090.installed(site):
+                empty = json.dumps({"now": time.time(), "messages": 0, "aircraft": []})
+                self._send(empty, "application/json", headers={"X-GPS-Time-Decoder": "no-data"})
+            else:
+                self.send_error(404)
             return
         if not tar1090.installed(site):
             if site == "tar1090":

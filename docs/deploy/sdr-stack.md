@@ -56,7 +56,7 @@ Debian 13's `readsb` package is built without RTL-SDR support: its device types 
 
 ### Check it
 
-The installer waits 10 s after starting the decoders. Then, for each one with a dongle, it reports whether its units are active and its `aircraft.json` exists:
+At the end of installation, the decoder check clears start-rate counters and polls for up to 30 seconds per configured dongle. It reports whether its units are active and its `aircraft.json` is nonempty:
 
 ```
 SDR stack: check: gps-time-readsb.service is active (dongle 00001090).

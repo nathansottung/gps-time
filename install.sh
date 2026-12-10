@@ -133,7 +133,7 @@ id gps-time >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /non
 chown root:gps-time "$DEST"
 chmod 1775 "$DEST"
 for f in config.json config.json.prev timing-events.json; do
-  if [ -f "$DEST/$f" ]; then chown gps-time:gps-time "$DEST/$f"; fi
+  if [ -f "$DEST/$f" ]; then chown -h gps-time:gps-time "$DEST/$f"; fi
 done
 
 echo "== Optional modules: code, user and service (installed, not enabled) =="
@@ -158,7 +158,7 @@ echo "== SDR stack (optional, off unless asked for) =="
 #   sudo GTP_SDR=0 bash install.sh        remove the units again (packages are kept)
 # A failure here leaves the station as it was; it never stops the install (docs/deploy/sdr-stack.md).
 SDR_RC=0
-bash scripts/sdr-stack.sh || SDR_RC=$?
+bash scripts/sdr-stack.sh install-only || SDR_RC=$?
 case "$SDR_RC" in
   0) ;;
   3) echo "Warning: the SDR stack is installed, but its check failed: a decoder isn't running (CHECK FAILED above)." ;;
@@ -252,6 +252,12 @@ s = astro.STATUS
 print("Astronomy: available" if s["available"] else "Astronomy: UNAVAILABLE - " + str(s["reason"]))') \
     || echo "Astronomy: self-check could not run as gps-time (see the error above)."
 fi
+case "${GTP_SDR-}:${GTP_WEBSDR-}" in
+  0:*|off:*|no:*|false:*|:) ;;
+  *) if [ "$SDR_RC" = 0 ]; then
+       bash scripts/sdr-stack.sh verify || SDR_RC=$?
+     fi ;;
+esac
 if [ "$SDR_RC" = 3 ]; then
   echo "SDR stack: CHECK FAILED (see above): the station is installed, but an aircraft decoder isn't running."
   echo "  journalctl -u gps-time-readsb -u gps-time-dump978 -n 50; docs/deploy/sdr-stack.md -> Check it"

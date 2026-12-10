@@ -121,4 +121,5 @@ Full details: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) (phases), [`docs/STATUS.md`](docs/STATUS.md) (every item, with PRs), [`docs/INDEX.md`](docs/INDEX.md) (all documents), [`docs/api/`](docs/api/) (HTTP API), [`docs/README.md`](docs/README.md) (design rules).
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Vulnerabilities, privately: [`SECURITY.md`](SECURITY.md).
+- Maintainers and module support: [MAINTAINERS.md](MAINTAINERS.md). Radio reception and data sharing: [docs/legal.md](docs/legal.md).
 - MIT License ([`LICENSE`](LICENSE)). Third-party software and data keep their own licenses: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

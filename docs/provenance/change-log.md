@@ -2352,3 +2352,45 @@ The owner's evidence from the Pi on rc.8: `readsb: ERROR: Unknown device type:rt
 - **Aviation:** the stale "ADS-B / UAT — PLANNED" card and its preview values (`adsbStats`) are gone. A 978 MHz UAT map card (from `/api/aircraft-map` → `uat`: state, aircraft, data age, link to `/skyaware978/`) sits beside the 1090 MHz map card; one poll for both. `uatState()` in `web/src/lib/aircraftmap.ts`.
 - **Tests:** `tests/test_sdr_stack.py`: readsb built from the pinned tag with `RTLSDR=yes` and installed in `/usr/local/bin`; a build without RTL-SDR support never installed or enabled (exit 3); an rc.8-era binary rebuilt; a commit mismatch; 978 MHz without SoapySDR's driver; check mode reporting both and changing nothing; the owner's new serials without an index warning; `TestDecoderChecks` for the check itself (Debian's output fails, an RTL-SDR build passes, a missing or silent binary fails, the exact arguments). `web/src/lib/aircraftmap.test.ts`: `uatState`.
 - **Docs:** `deploy/sdr-stack.md` ("readsb with RTL-SDR support", "Two dongles"), `releases/v1.6.0-rc.9.md`, and the version lines. The tag `v1.6.0-rc.9` goes on this PR's merge commit. Not deployed.
+
+## 2026-12-10 — GT-P001 roadmap workflow
+
+Added the implementation queue, agent instructions, decision ledger and handoff workflow. Development is on the separate roadmap branch.
+
+## 2026-12-10 — GT-P002 community and radio documentation
+
+Added maintainer and module support criteria, a module proposal form, a label
+setup helper, and radio reception and feeder data-sharing guidance. Updated the
+roadmap counts and maturity references.
+
+## 2026-12-10 — GT-P010 decoder readiness
+
+Moved the runtime decoder check after the installer service steps and preserved
+readsb's runtime directory. The Web SDR installer leaves an active session
+alone. The aircraft map can poll while decoder data is unavailable. Not
+verified on hardware.
+
+## 2026-12-10 — GT-P011 and GT-P020
+
+Documented the upstream PiAware UAT settings and added a regression check for
+the configured input. The profile generator now accepts a validated
+`GTP_PPS_GPIO` override. Not verified on hardware.
+
+## 2026-12-10 — GT-P021 to GT-P023 board and receiver groundwork
+
+Added the board-aware generator, HackerGadgets AIO profile and read-only
+hardware preflight. Updated CPU thermal zone selection and kept unknown input
+power distinct from platforms without input-power telemetry. The gpsd
+collector now waits within its original poll budget for a delayed fix. Not
+verified on hardware.
+
+## 2026-12-10 — GT-P024 board migration
+
+Added a Pi 4 to Pi 5 checklist and an encrypted migration fixture that checks
+board-specific oscillator history. Not verified on hardware.
+
+## 2026-12-10 — GT-P030 migration file handling
+
+Hardened migration's local state reads and writes and the installer's state
+ownership step. Root Python startup isolation remains open. Not verified on
+hardware.

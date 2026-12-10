@@ -1,0 +1,14 @@
+# Implementation run log
+
+| Prompt | Branch | Scope | State | Handoff |
+|---|---|---|---|---|
+| GT-P001 | `gps-time-roadmap` | Plan, agent workflow and decision ledger | Prepared locally | [GT-P001](handoff/GT-P001.md) |
+| GT-P002 | `gps-time-roadmap` | Community, module maturity and radio docs | Prepared locally | [GT-P002](handoff/GT-P002.md) |
+| GT-P010 | `gps-time-roadmap` | Decoder startup and tar1090 data availability | Fixture-tested, hardware pending | [GT-P010](handoff/GT-P010.md) |
+| GT-P011 | `gps-time-roadmap` | PiAware UAT source verification | PiAware checked, other providers open | [GT-P011](handoff/GT-P011.md) |
+| GT-P020 | `gps-time-roadmap` | Configurable GPIO in profile generation | Fixture-tested | [GT-P020](handoff/GT-P020.md) |
+| GT-P021 | `gps-time-roadmap` | Pi 5 generator and board diagnostics | Partial, fixture-tested | [GT-P021](handoff/GT-P021.md) |
+| GT-P022 | `gps-time-roadmap` | HackerGadgets profile and hardware preflight | Fixture-tested, hardware pending | [GT-P022](handoff/GT-P022.md) |
+| GT-P023 | `gps-time-roadmap` | Slow gpsd input polling | Partial, fixture-tested | [GT-P023](handoff/GT-P023.md) |
+| GT-P024 | `gps-time-roadmap` | Pi 4 to Pi 5 migration guide and fixture | Fixture-tested, hardware pending | [GT-P024](handoff/GT-P024.md) |
+| GT-P030 | `gps-time-roadmap` | Migration state and installer ownership hardening | Partial, fixture-tested | [GT-P030](handoff/GT-P030.md) |

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gps_time_pi import migrate as mg
+from gps_time_pi import migrate as mg, oscillator
 
 PASS = "a long enough passphrase"
 # The project's example location (US Naval Observatory), standing in for a station's exact position.
@@ -85,6 +85,35 @@ class TestMigrate(unittest.TestCase):
             for name, mode in (("config.json", 0o600), ("station-key", 0o600), ("station-key.pub", 0o644),
                                ("admin-token.sha256", 0o640), ("oscillator-log.csv", 0o640)):
                 self.assertEqual(stat.S_IMODE((self.new / name).stat().st_mode), mode, name)
+
+    def test_pi4_to_pi5_keeps_survey_but_sets_aside_old_oscillator_log(self):
+        old_identity = {"serial_sha256": "0123456789abcdef", "model": "Raspberry Pi 4 fixture"}
+        new_identity = {"serial_sha256": "fedcba9876543210", "model": "Raspberry Pi 5 fixture"}
+        old_log = self.old / "oscillator-log.csv"
+        old_log.write_text(
+            f"# {oscillator.FORMAT}; board_sha256={old_identity['serial_sha256']}; "
+            f"model={old_identity['model']}\n" + ",".join(oscillator.COLUMNS) + "\n"
+        )
+        self.export()
+        mg.import_(self.file, PASS, self.new, self.new_etc, running=lambda: False)
+        imported_log = self.new / old_log.name
+        pi5_log = oscillator.Log(path=str(imported_log), identity=new_identity)
+        self.assertEqual(json.loads((self.new / "config.json").read_text()), CONFIG)
+        self.assertEqual(pi5_log.report()["bins"], [])
+        self.assertIsNotNone(pi5_log.set_aside)
+        self.assertFalse(imported_log.exists())
+        self.assertEqual(Path(pi5_log.set_aside).read_bytes(), old_log.read_bytes())
+
+    @unittest.skipIf(os.name == "nt", "symbolic links need special privileges on Windows")
+    def test_import_refuses_linked_state_before_replacing_files(self):
+        self.export()
+        current = self.new / "station-key"
+        current.write_bytes(b"keep this key")
+        (self.new / "config.json").symlink_to(self.old / "config.json")
+        with self.assertRaisesRegex(mg.MigrateError, "linked station state"):
+            mg.import_(self.file, PASS, self.new, self.new_etc, running=lambda: False)
+        self.assertEqual(current.read_bytes(), b"keep this key")
+        self.assertFalse((self.new / "admin-token.sha256").exists())
 
     def test_import_twice_changes_nothing_the_second_time(self):
         self.export()

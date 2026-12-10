@@ -74,6 +74,14 @@ if [ -z "$WANT" ]; then
   exit 0
 fi
 
+# The running service owns its existing dongle until the operator stops it.
+# Replacing its handoff settings mid-session could resume a different decoder.
+if [ -f "$UNITS/gps-time-websdr.service" ] && \
+   systemctl is-active --quiet gps-time-websdr.service 2>/dev/null; then
+  say "stop the active web SDR session before changing its installation." >&2
+  exit 1
+fi
+
 case "$WANT" in
   0|off|no|false)
     for u in $OUR_UNITS; do

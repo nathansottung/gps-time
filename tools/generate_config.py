@@ -15,6 +15,8 @@ import os
 import sys
 
 PROFILES = {
+    "hackergadgets-aio": dict(uart="/dev/ttyAMA0", pps=6, rtc="pcf85063a", board="pi5",
+        note="HackerGadgets RTL-SDR + LoRa + GPS + RTC HAT (not verified on hardware)"),
     "uputronics": dict(uart="/dev/ttyAMA0", pps=18, rtc="rv3028",
         note="Uputronics GPS/RTC Expansion Board (u-blox MAX-M8Q)"),
     "adafruit-ultimate": dict(uart="/dev/ttyAMA0", pps=4, rtc=None,
@@ -34,10 +36,25 @@ def ask(prompt, default):
     return v or default
 
 
+def gpio_pin(value):
+    try:
+        pin = int(value, 10)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("PPS GPIO must be a BCM pin number (0–27)") from exc
+    if not 0 <= pin <= 27:
+        raise argparse.ArgumentTypeError("PPS GPIO must be a BCM pin number (0–27)")
+    return pin
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", choices=sorted(PROFILES))
-    ap.add_argument("--uart"), ap.add_argument("--pps-gpio", type=int)
+    ap.add_argument("--board", choices=("pi4", "pi5"),
+                    help="target board (default: selected profile, otherwise pi4)")
+    ap.add_argument("--uart")
+    ap.add_argument("--pps-gpio", type=gpio_pin,
+                    default=os.environ.get("GTP_PPS_GPIO") or None,
+                    help="BCM pin override (default: GTP_PPS_GPIO or the selected profile)")
     ap.add_argument("--rtc"), ap.add_argument("--allow", default="192.168.0.0/16")
     ap.add_argument("--no-pps", action="store_true",
                     help="force NMEA-only configuration even if a GPIO PPS profile/default exists")
@@ -45,35 +62,50 @@ def main():
                     help="skip the fixed-CPU-clock jitter reduction")
     a = ap.parse_args()
 
+    profile = PROFILES.get(a.profile, {})
+    board = a.board or profile.get("board", "pi4")
     if a.profile:
-        p = PROFILES[a.profile]
-        uart, pps, rtc = p["uart"], p["pps"], p["rtc"]
+        p = profile
+        default_uart = "/dev/ttyS0" if a.profile == "hackergadgets-aio" and board == "pi4" else p["uart"]
+        uart = a.uart or default_uart
+        pps = p["pps"] if a.pps_gpio is None else a.pps_gpio
+        rtc = a.rtc or p["rtc"]
         print(f"# Profile: {a.profile} — {p['note']}")
-    elif a.uart or a.pps_gpio:
+    elif a.uart or a.pps_gpio is not None or a.no_pps:
         uart = a.uart or "/dev/ttyAMA0"
         pps = a.pps_gpio
         rtc = a.rtc
     else:
         print("Known profiles:", ", ".join(sorted(PROFILES)), "\n")
         uart = ask("GPS serial device", "/dev/ttyAMA0")
-        ppss = ask("PPS GPIO pin (blank = no PPS)", "18")
-        pps = int(ppss) if ppss else None
+        ppss = ask("PPS GPIO pin (enter none for NMEA-only)", str(PROFILES["uputronics"]["pps"]))
+        try:
+            pps = None if ppss.lower() == "none" else gpio_pin(ppss)
+        except argparse.ArgumentTypeError as exc:
+            ap.error(str(exc))
         rtc = ask("RTC overlay name (blank = none)", "rv3028") or None
 
     if a.no_pps:
         pps = None
 
+    if a.profile == "hackergadgets-aio" and pps == 18:
+        ap.error("GPIO 18 conflicts with the HackerGadgets HAT's LoRa SPI chip select")
+
     os.makedirs("generated", exist_ok=True)
 
     lines = ["# Append to /boot/firmware/config.txt, then reboot"]
-    if uart.startswith("/dev/ttyAMA"):
+    if board == "pi5" and uart == "/dev/ttyAMA0":
+        lines += ["dtparam=uart0=on"]
+    elif board == "pi4" and uart == "/dev/ttyS0":
+        lines += ["enable_uart=1"]
+    elif board == "pi4" and uart.startswith("/dev/ttyAMA"):
         lines += ["enable_uart=1", "dtoverlay=disable-bt"]
     if pps is not None:
         lines += [f"dtoverlay=pps-gpio,gpiopin={pps}"]
     if rtc:
-        lines += ["dtparam=i2c_arm=on",
-                  f"dtoverlay=i2c-rtc,{rtc},backup-switchover-mode=1"]
-    if not a.no_cpu_lock:
+        rtc_options = ",backup-switchover-mode=1" if rtc == "rv3028" else ""
+        lines += ["dtparam=i2c_arm=on", f"dtoverlay=i2c-rtc,{rtc}{rtc_options}"]
+    if board == "pi4" and not a.no_cpu_lock:
         lines += ["# fixed CPU clock reduces PPS jitter (optional)",
                   "arm_freq=600", "arm_freq_min=600", "arm_boost=0"]
     open("generated/config.txt.snippet", "w").write("\n".join(lines) + "\n")
@@ -106,6 +138,7 @@ def main():
         "REVIEW THESE FILES BEFORE APPLYING THEM.",
         "UART names vary by Raspberry Pi model / OS configuration.",
         "",
+        f"Target board: {board}",
         f"Serial device: {uart}",
         f"PPS GPIO: {pps if pps is not None else 'none / NMEA-only'}",
         f"RTC overlay: {rtc or 'none'}",

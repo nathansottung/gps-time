@@ -49,6 +49,18 @@ sudo systemctl start gps-time-pi
 - **Same antenna, new site:** the survey in `config.json` is the old site's. Reset it on Administration → Position survey once the antenna is in its new place.
 - **The privacy mode moves with the config.** A hidden station stays hidden.
 
+## Pi 4 to Pi 5 checklist
+
+1. Export the encrypted archive on the Pi 4 and save it outside the station.
+2. Prepare the Pi 5 with its own OS and [hardware profile](../HARDWARE-PROFILES.md).
+   Check the UART, PPS source, RTC and any SDR assignments before import.
+3. Stop the new station service, use the import dry run, and check its file list.
+4. Import and start the Pi 5. Confirm the survey, privacy mode and station key
+   moved. The Pi 4 oscillator log should be set aside on first startup and the
+   Pi 5 should begin its own history.
+5. Check the selected PPS source and observe a hardware soak before relying on
+   the new installation. Leave the old station service stopped.
+
 ## Not verified
 
 Tested on temporary folders with the station's `cryptography` (`tests/test_migrate.py`, run in the station venv in CI). Not yet run between two real cards or Pis.

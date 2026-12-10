@@ -19,7 +19,7 @@ The owner's rc.6 list, item 4: "A fresh security review of everything else; fix 
 
 - **M1, root trusting files the web service's user can write** (`/opt/gps-time-pi` is group-writable by `gps-time`).
   - **Fixed in #171:** the root `gps-time-websdr-signout.service` runs no Python, and the web SDR installer's Python runs isolated (`-I`).
-  - **Open:** `python -m` with `WorkingDirectory=/opt/gps-time-pi` in `gps-time-modules.service` and in `install.sh` (as root); `chown` and `migrate import` following symlinks there.
+  - **Partial in GT-P030:** migration opens bounded, regular state files without following the final symlink and writes through uniquely created temporary files. The installer applies ownership to the link itself if one is present. The remaining code/state split and root Python startup paths are open.
   - **Who can use it:** someone who already runs code as `gps-time`. A LAN attacker can't do it directly.
   - **Proposed:** keep `/opt/gps-time-pi` root-owned, move the service's state to a subfolder, run root Python with `-P`/`-I`, and use `O_NOFOLLOW`/`chown -h`. This is its own change, because it moves every state file.
 - **M2, denial of service from the LAN.**
