@@ -2422,3 +2422,10 @@ Moved privileged entry points and the installation interpreter to a
 root-owned runtime. The module supervisor validates station configuration
 before applying it and disables modules if their configuration cannot be
 read safely. Not verified on hardware.
+
+## 2026-12-10 — GT-P032 package and key verification
+
+Pinned direct and transitive station wheels by version and SHA-256.
+The FlightAware and Web SDR installers now require a sole pinned
+primary signing key. Ephemeris verification and other review items
+remain open in the handoff. Not verified on hardware.

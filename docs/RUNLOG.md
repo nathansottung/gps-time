@@ -14,3 +14,4 @@
 | GT-P024 | `gt-p024-migration` | Pi 4 to Pi 5 migration guide and fixture | Fixture-tested, hardware pending | [GT-P024](handoff/GT-P024.md) |
 | GT-P030 | `gt-p030-privileged-runtime` | Root-owned runtime and validated supervisor state | Software checks, Pi validation pending | [GT-P030](handoff/GT-P030.md) |
 | GT-P031 | `gt-p031-load-limits` | Station resource limits and remote timing monitor | Software checks, Pi validation pending | [GT-P031](handoff/GT-P031.md) |
+| GT-P032 | `gt-p032-supply-chain` | Hash-locked station dependencies and APT signing keys | Partial, hardware pending | [GT-P032](handoff/GT-P032.md) |
