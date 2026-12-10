@@ -65,6 +65,7 @@ WEB_DIST = os.environ.get("GTP_WEB_DIST") or os.path.join(os.path.dirname(_HERE)
 WEB_PREFIX = "/app/"
 _WEB_TYPES = {
     ".html": "text/html", ".js": "application/javascript", ".mjs": "application/javascript",
+    ".webmanifest": "application/manifest+json",
     ".css": "text/css", ".json": "application/json", ".map": "application/json",
     ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webp": "image/webp",
     ".woff2": "font/woff2", ".woff": "font/woff", ".txt": "text/plain",

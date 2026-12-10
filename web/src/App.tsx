@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { formatUtc, unixSeconds } from './lib/localtime';
 import { HourToggle, useStationTime } from './components/clock';
 import { DemoBanner } from './components/ui';
@@ -6,16 +6,23 @@ import { ScreenshotToggle, Sensitive } from './components/screenshot';
 import { NightOverlay, ThemeToggle, useModules } from './components/prefs';
 import { visiblePage } from './lib/prefs';
 import { hashFor, pageFromHash } from './lib/route';
-import Overview from './pages/Overview';
-import Timing from './pages/Timing';
-import GNSS from './pages/GNSS';
-import RadioSDR from './pages/RadioSDR';
-import Configure from './pages/Configure';
-import { SunAstronomy, Network, Aviation, Distributed, DataLogs, Admin } from './pages/Secondary';
 import { useStation } from './api/station';
-import PPS from './pages/PPS';
 import { UI_VERSION, versionLine } from './lib/version';
 import { TimingBanner, bannerView, statusVariant, variantStyle } from './components/timing';
+
+const Overview = lazy(() => import('./pages/Overview'));
+const Timing = lazy(() => import('./pages/Timing'));
+const GNSS = lazy(() => import('./pages/GNSS'));
+const RadioSDR = lazy(() => import('./pages/RadioSDR'));
+const Configure = lazy(() => import('./pages/Configure'));
+const PPS = lazy(() => import('./pages/PPS'));
+const secondary = () => import('./pages/Secondary');
+const SunAstronomy = lazy(() => secondary().then(({ SunAstronomy }) => ({ default: SunAstronomy })));
+const Network = lazy(() => secondary().then(({ Network }) => ({ default: Network })));
+const Aviation = lazy(() => secondary().then(({ Aviation }) => ({ default: Aviation })));
+const Distributed = lazy(() => secondary().then(({ Distributed }) => ({ default: Distributed })));
+const DataLogs = lazy(() => secondary().then(({ DataLogs }) => ({ default: DataLogs })));
+const Admin = lazy(() => secondary().then(({ Admin }) => ({ default: Admin })));
 
 // ─── Nav structure ────────────────────────────────────────────────────────────
 const NAV = [
@@ -245,7 +252,9 @@ export default function App() {
         <main className="@container flex-1 min-w-0 overflow-y-auto p-3 sm:p-5 space-y-4">
           {isDemo && <DemoBanner />}
           <TimingBanner />
-          <PageContent page={page} onNavigate={navigate} />
+          <Suspense fallback={<p role="status" className="text-sm" style={{ color: 'var(--t2)' }}>Loading page…</p>}>
+            <PageContent page={page} onNavigate={navigate} />
+          </Suspense>
         </main>
       </div>
     </div>

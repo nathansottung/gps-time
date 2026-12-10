@@ -19,3 +19,4 @@
 | GT-P040 | `gt-p040-docs-site` | MkDocs Material site and Pages build workflow | Local build passed, publication pending | [GT-P040](handoff/GT-P040.md) |
 | GT-P041 | `gt-p041-verified-bootstrap` | Verified Pi bootstrap and image plan | Dry run tested, image stage pending | [GT-P041](handoff/GT-P041.md) |
 | GT-P042 | `gt-p042-signing-decision` | Release bundle signing | Owner decision pending | [GT-P042](handoff/GT-P042.md) |
+| GT-P043 | `gt-p043-web-bundle` | Route chunks, kiosk clock and offline app shell | Browser checks | [GT-P043](handoff/GT-P043.md) |

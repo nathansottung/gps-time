@@ -2451,3 +2451,9 @@ No installation or image deployment was run.
 ## 2026-12-10 — GT-P042 release signing decision
 
 Recorded the owner decision between minisign and cosign keyless signing.
+
+## 2026-12-10 — GT-P043 station web shell
+
+Split route modules, added a full-screen clock, and made the static
+application shell available offline on secure origins. Station data stays
+live only. Not verified on hardware.
