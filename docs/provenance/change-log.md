@@ -2447,3 +2447,7 @@ pending.
 Added a checksum-verified release bootstrap with a dry run, hardware
 profile selection, and CI fixtures. Documented the core-only Pi image plan.
 No installation or image deployment was run.
+
+## 2026-12-10 — GT-P042 release signing decision
+
+Recorded the owner decision between minisign and cosign keyless signing.
