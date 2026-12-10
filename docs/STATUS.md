@@ -125,7 +125,7 @@ Owner, 2026-10-19: queue the remaining parity items so the legacy pages can be r
 
 Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.md`, `roadmap/ROADMAP-SDR-RF-OBSERVATORY.md` (scoping), `roadmap/ROADMAP-WEB-UPDATES.md` (FUTURE, low priority; not before the station has run stably on v1.4.0), `roadmap/ROADMAP-OSCILLATOR-AND-MISC.md` (§1 oscillator profile: done, rows OSC; §4 script done; the rest FUTURE), `roadmap/ROADMAP-GEOPHYSICS-DISTRIBUTED-SCIENCE.md` (FUTURE, research; after v1.4.0 and the oscillator profile), `roadmap/ROADMAP-SENSOR-FUSION.md` (FUTURE; extends the geophysics roadmap), `specs/SPEC-COORDINATOR.md` (PLANNED; required before any multi-station feature), `specs/SPEC-RF-TASKING-AND-FM-TDOA-TRIAL.md` (OPTION, planned; extends the RF node spec), `specs/SPEC-RF-REFERENCE-SIGNALS-AND-TRUST.md` (OPTION, planned; extends the RF tasking spec), `specs/SPEC-SDR-PPS-MARKER.md` (RESEARCH; step 1 done, rows PPSM), `hardware/HARDWARE-REFERENCE-NODE.md` (DRAFT parts list). All of them, by phase, for outside readers: `ROADMAP.md`.
 
-**Totals:** 604 rows: 379 done, 8 in progress, 33 next, 184 planned.
+**Totals:** 604 rows: 379 done, 9 in progress, 33 next, 183 planned.
 
 ## Status table
 
@@ -466,7 +466,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Review | GPS-015 | Privacy hidden leaks via sidereal/almanac | done | plus satellite az/el. Decision 2026-10-02: hidden mode keeps satellite IDs, constellation, C/N₀ and used flags (GNSS health stays visible); see Decisions | [#12](https://github.com/nathansottung/gps-time/pull/12) [#13](https://github.com/nathansottung/gps-time/pull/13) |
 | Review | GPS-016 | Unescaped innerHTML in legacy view | done | closed by removing the legacy view | [#99](https://github.com/nathansottung/gps-time/pull/99) |
 | Review | GPS-017 | No Host/Origin check | done | Host allowlist, Origin check, JSON-only; not yet verified on a Pi | [#24](https://github.com/nathansottung/gps-time/pull/24) |
-| Review | GPS-018 | Per-request fan-out; no limits | planned | partial |  |
+| Review | GPS-018 | Per-request fan-out; no limits | in progress | GT-P031 caps connections and almanac work. Pi load comparison pending. |  |
 | Review | GPS-019 | Demo not isolated from admin | done | demo admin simulated; SAMPLE DATA banner on legacy pages; not yet verified on a Pi | [#12](https://github.com/nathansottung/gps-time/pull/12) [#24](https://github.com/nathansottung/gps-time/pull/24) |
 | Review | GPS-020 | Installer unpinned pip / TOFU ephemeris | planned | partial: skyfield pinned in requirements.txt and installed into a venv (`apt-get update` added); preflight for root, chrony and the service groups. Still open: hashed requirements, ephemeris trust-on-first-use, staged install | [#17](https://github.com/nathansottung/gps-time/pull/17) [#25](https://github.com/nathansottung/gps-time/pull/25) [#36](https://github.com/nathansottung/gps-time/pull/36) |
 | Review | GPS-021 | Deploy scripts ignore failures | done | exit codes checked; upload SHA-256 verified on the Pi. First run against a Pi (2026-10-04) found the `-t` argument joined to user@host in `deploy-to-pi.ps1`; fixed, with an exact-argv test | [#30](https://github.com/nathansottung/gps-time/pull/30) [#40](https://github.com/nathansottung/gps-time/pull/40) |
@@ -487,7 +487,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Hardware | GT-P023 | Low-baud GPS and RTC acquisition | in progress | The collector now waits within its existing poll budget for slow gpsd messages. RTC boot labeling remains open. Not verified on hardware. | |
 | Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export, dry run and import with board-specific oscillator history. Not verified on hardware. | |
 | Review | GT-P030 | Separate privileged code from web-writable state | in progress | Migration state and installer ownership hardening done. Root service code and state separation remains open. | |
-| Review | GT-P031 | HTTP request load limits | in progress | POST header preflight and socket idle timeout implemented. Connection caps and station load validation remain open. | |
+| Review | GT-P031 | HTTP request load limits | in progress | Connection and almanac limits, unit caps and an idle/loaded monitor implemented. Not verified on hardware. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |
 | Repo |  | Workflow actions pinned to commit SHAs; CI guard | done |  | [#18](https://github.com/nathansottung/gps-time/pull/18) |

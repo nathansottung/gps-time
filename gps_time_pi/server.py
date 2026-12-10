@@ -41,6 +41,7 @@ import sys
 import threading
 import time
 import traceback
+from collections import Counter
 from datetime import date as _date
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -263,20 +264,20 @@ def _almanac_api(qs):
     cfg = config.load()
     if cfg.get("location_display") == "hidden":
         return {"available": False, "reason": PRIVACY_HIDDEN_REASON, "location_display": "hidden"}
-    if DEMO_MODE:
-        return {**demo.almanac_api(qs), "location_display": cfg.get("location_display", "exact")}
-    if not astro.STATUS["available"]:
-        return {"available": False, "reason": astro.STATUS["reason"]}
     try:
         d = _date.fromisoformat(qs.get("date", [""])[0])
     except ValueError:
         d = datetime.now(timezone.utc).date()
-    tzname = qs.get("tz", ["UTC"])[0]
-    if tzname not in available_timezones():
-        tzname = "UTC"
     if not astro.date_supported(d):
         return {"available": False,
                 "reason": f"Date outside supported range {astro.DATE_MIN} to {astro.DATE_MAX}"}
+    if DEMO_MODE:
+        return {**demo.almanac_api(qs), "location_display": cfg.get("location_display", "exact")}
+    if not astro.STATUS["available"]:
+        return {"available": False, "reason": astro.STATUS["reason"]}
+    tzname = qs.get("tz", ["UTC"])[0]
+    if tzname not in available_timezones():
+        tzname = "UTC"
     site, provenance = gps.observing_site()
     if site is None:
         return {"available": False,
@@ -619,6 +620,72 @@ class _HeadWriter:
         self.raw.flush()
 
 
+class StationHTTPServer(ThreadingHTTPServer):
+    """Bound connection threads and almanac work before they reach the pollers."""
+
+    request_queue_size = 32
+    MAX_CONNECTIONS = 32
+    MAX_PER_CLIENT = 12
+    ALMANAC_PER_MINUTE = 24
+    ALMANAC_CLIENT_LIMIT = 256
+
+    def __init__(self, address, handler):
+        super().__init__(address, handler)
+        self._slots = threading.BoundedSemaphore(self.MAX_CONNECTIONS)
+        self.almanac_slots = threading.BoundedSemaphore(2)
+        self._lock = threading.Lock()
+        self._clients = Counter()
+        self._almanac_window = None
+        self._almanac_requests = Counter()
+
+    def process_request(self, request, client_address):
+        address = client_address[0]
+        with self._lock:
+            allowed = self._clients[address] < self.MAX_PER_CLIENT and self._slots.acquire(False)
+            if allowed:
+                self._clients[address] += 1
+        if not allowed:
+            try:
+                request.settimeout(0.1)
+                request.sendall(b"HTTP/1.0 503 Service Unavailable\r\nConnection: close\r\n"
+                                b"Retry-After: 1\r\nContent-Length: 0\r\n\r\n")
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._release(address)
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._release(client_address[0])
+
+    def _release(self, address):
+        with self._lock:
+            self._clients[address] -= 1
+            if not self._clients[address]:
+                del self._clients[address]
+            self._slots.release()
+
+    def allow_almanac(self, address):
+        window = int(time.monotonic() // 60)
+        with self._lock:
+            if window != self._almanac_window:
+                self._almanac_window = window
+                self._almanac_requests.clear()
+            if address not in self._almanac_requests and len(self._almanac_requests) >= self.ALMANAC_CLIENT_LIMIT:
+                return False
+            if self._almanac_requests[address] >= self.ALMANAC_PER_MINUTE:
+                return False
+            self._almanac_requests[address] += 1
+            return True
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 10.0  # bound idle header/body reads on station connections
 
@@ -851,7 +918,21 @@ class Handler(BaseHTTPRequestHandler):
                 t3 = datetime.now(timezone.utc).timestamp() * 1000
                 self._json({"server_receive_epoch_ms": t2, "server_send_epoch_ms": t3})
             elif p == "/api/almanac":
-                self._json(almanac_api(qs))
+                guard = getattr(self.server, "allow_almanac", None)
+                if guard is not None and not guard(self.client_address[0]):
+                    self._json({"available": False, "reason": "Almanac request limit reached"},
+                               code=429, headers={"Retry-After": "60"})
+                else:
+                    slots = getattr(self.server, "almanac_slots", None)
+                    if slots is not None and not slots.acquire(False):
+                        self._json({"available": False, "reason": "Almanac is busy"},
+                                   code=503, headers={"Retry-After": "2"})
+                    else:
+                        try:
+                            self._json(almanac_api(qs))
+                        finally:
+                            if slots is not None:
+                                slots.release()
             elif p == "/api/object":
                 self._json(object_api(qs))
             elif p == "/api/history":
@@ -1110,7 +1191,8 @@ def main():
         # The web SDR's usage log: PPS phases from the poller, CPU and temperature every 10 s.
         timing_chain.service().pps_listeners.append(websdr.service().add_pps)
         websdr.service().start()
-    ThreadingHTTPServer((BIND, PORT), Handler).serve_forever()
+    with StationHTTPServer((BIND, PORT), Handler) as httpd:
+        httpd.serve_forever()
 
 
 if __name__ == "__main__":

@@ -2404,3 +2404,9 @@ body reads. Station load validation remains open. Not verified on hardware.
 
 Added dry-run coverage to the Pi 4-to-Pi 5 fixture and linked the target-board
 preflight in the migration checklist. Not verified on hardware.
+
+## 2026-12-10 — GT-P031 station load budget
+
+Bounded connection and almanac work, documented station CPU and scheduling
+caps, and added a read-only idle/loaded timing monitor for a second host.
+Not verified on hardware.

@@ -25,7 +25,7 @@ The owner's rc.6 list, item 4: "A fresh security review of everything else; fix 
 - **M2, denial of service from the LAN.**
   - **What:** the web server reads up to 2 MB of POST body before any check, has unlimited threads and no idle timeout, and no `MemoryMax=`/`TasksMax=`. A new `/api/almanac` date costs seconds of CPU.
   - **Effect:** a LAN script could starve the in-process timing poller.
-  - **Partial in GT-P031:** the station checks POST routing and headers before reading the body and applies a socket idle timeout. The request semaphore, unit caps, rate limits and almanac work budget remain open.
+  - **Partial in GT-P031:** the station checks POST routing and headers before reading the body and applies a socket idle timeout. GT-P031 also bounds active connections and almanac work and sets station unit caps. Pi load and timing measurements remain open.
 
 ## Low (open)
 

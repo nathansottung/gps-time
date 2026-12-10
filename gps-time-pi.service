@@ -13,6 +13,11 @@ Environment=GTP_CONFIG=/opt/gps-time-pi/config.json
 # Dependencies (skyfield) live in the venv that install.sh creates.
 ExecStart=/opt/gps-time-pi/venv/bin/python -m gps_time_pi.server
 Restart=always
+# Preserve headroom for chrony and receiver services on the station.
+CPUQuota=200%
+Nice=5
+IOSchedulingClass=idle
+TasksMax=96
 
 # Unprivileged (review GPS-014). Management actions go through polkit
 # (/etc/polkit-1/rules.d/50-gps-time-pi.rules), which allows only restarting
