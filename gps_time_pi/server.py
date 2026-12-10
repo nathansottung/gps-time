@@ -52,7 +52,7 @@ import platform
 
 from . import (__version__, astro, catalog, chrony, config, demo, gps, localtime, satellites, security,
                shadow, system, timescales, timing_chain)
-from . import aircraft_transits, airband, capability, clips, feeders, sdr, sky_transits, skymap, tar1090, timequality, websdr
+from . import aircraft_transits, airband, capability, clips, feeders, sdr, sky_transits, skymap, solar_extras, tar1090, timequality, websdr
 from .modkit import settings as modsettings
 
 _HERE = os.path.dirname(__file__)
@@ -304,6 +304,9 @@ def _almanac_api(qs):
     sky = memo(("almanac", "sky", obs_dt.strftime("%Y-%m-%dT%H:%M"), where, repr(target)), ALMANAC_SKY_TTL_S,
                lambda: astro.sky_snapshot(site, obs_dt, target))
 
+    day_start = datetime(d.year, d.month, d.day, tzinfo=ZoneInfo(tzname))
+    extras = memo(("solar-extras", obs_dt.strftime("%Y-%m-%dT%H:%M"), where), ALMANAC_SKY_TTL_S,
+                  lambda: solar_extras.report(site, obs_dt, day_start, day_start + one_day, mode))
     age = None
     if provenance == "stored" and site.get("updated"):
         age = "last live fix " + str(site["updated"])
@@ -315,7 +318,7 @@ def _almanac_api(qs):
     return {"available": True, "sun": sun, "moon": moon, "night": nite,
             "delta_yesterday": dy, "delta_tomorrow": dt_,
             "neighbors": {"yesterday": _neighbor(sun_y), "tomorrow": _neighbor(sun_t)},
-            "sky": sky,
+            "sky": sky, "solar_extras": extras,
             "sky_when": _clock_label(obs_dt, with_date=True) + tzname,
             "position_provenance": provenance, "position_age": age,
             "location_display": mode}

@@ -24,3 +24,4 @@
 | GT-P080 | `gt-p080-aircraft-transits` | Local ADS-B aircraft crossing forecast and sky paths | Fixture validation, Pi validation pending | [GT-P080](handoff/GT-P080.md) |
 | GT-P080 follow-up | `gt-p080-followups` | Transit privacy, fresh track pairs and maneuver limits | Fixture-tested, Pi validation pending | [Handoff](handoff/GT-P080-FOLLOWUP.md) |
 | GT-P081 | `gt-p081-sky-transits` | Satellite disk and camera-field forecasts | Radiosonde decoder pending | [GT-P081](handoff/GT-P081.md) |
+| GT-P082 | `gt-p082-solar-extras` | Modeled solar time, geometry, energy and seasons | WMM coefficient pack pending | [GT-P082](handoff/GT-P082.md) |

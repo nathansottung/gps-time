@@ -885,6 +885,12 @@ export interface Almanac {
   delta_tomorrow: number | null;
   neighbors: Record<'yesterday' | 'tomorrow', { sunrise?: string | null; sunset?: string | null; noon?: string | null; daylight_s?: number | null }>;
   sky: SkySnapshot | Unavailable | Record<string, never>;
+  solar_extras?: {
+    altitude_deg: number; azimuth_deg: number; declination_deg: number; apparent_minutes: number;
+    mean_minutes: number; equation_minutes: number; civil_greyline: boolean;
+    clear_sky_w_m2: number; clear_sky_kwh_m2_day: number; maidenhead: string;
+    seasons: Array<{ name: string; utc: string }>;
+  };
   sky_when: string;
   position_provenance: string;
   position_age: string | null;

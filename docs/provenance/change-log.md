@@ -2481,3 +2481,8 @@ grows with forecast lead time.
 
 Added selected satellite forecasts using cached orbital elements, with Sun
 and Moon disk checks and a camera-field trail. Radiosonde support is pending.
+
+## 2026-12-10 — GT-P082 offline solar extras
+
+Added modeled solar time, geometry, irradiance, energy and seasons, plus a
+local civil greyline indicator and privacy-aware Maidenhead locator.
