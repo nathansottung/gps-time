@@ -2503,3 +2503,7 @@ Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT
 ## GT-P093 — Offline versioned reference-pack installer library
 
 Fixture-tested integrity and install; dataset and consumers pending. See [handoff](../handoff/GT-P093.md).
+
+## GT-P094 — Offline weighted clock offset fit
+
+Synthetic fixture passes; RF node and live coordination pending. See [handoff](../handoff/GT-P094.md).
