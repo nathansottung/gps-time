@@ -2507,3 +2507,7 @@ Fixture-tested integrity and install; dataset and consumers pending. See [handof
 ## GT-P094 — Offline weighted clock offset fit
 
 Synthetic fixture passes; RF node and live coordination pending. See [handoff](../handoff/GT-P094.md).
+
+## GT-P095 — Offline two-node residuals and three-node fixed-altitude solve
+
+Synthetic fixture passes; reference catalog and trust modules pending. See [handoff](../handoff/GT-P095.md).
