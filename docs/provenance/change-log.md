@@ -2491,3 +2491,7 @@ local civil greyline indicator and privacy-aware Maidenhead locator.
 
 Added a local weather observation example and moved the HackerGadgets and
 ZED-F9 receiver snippet settings into declarative receiver manifests.
+
+## GT-P091 — Bounded UTC look-back buffer
+
+Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../handoff/GT-P091.md).
