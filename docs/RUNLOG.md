@@ -17,3 +17,4 @@
 | GT-P032 | `gt-p032-supply-chain` | Hash-locked station dependencies and APT signing keys | Partial, hardware pending | [GT-P032](handoff/GT-P032.md) |
 | GT-P033 | `gt-p033-missed-pulse-report` | Offline PPS and station activity correlation | Fixture-tested, capture pending | [GT-P033](handoff/GT-P033.md) |
 | GT-P040 | `gt-p040-docs-site` | MkDocs Material site and Pages build workflow | Local build passed, publication pending | [GT-P040](handoff/GT-P040.md) |
+| GT-P041 | `gt-p041-verified-bootstrap` | Verified Pi bootstrap and image plan | Dry run tested, image stage pending | [GT-P041](handoff/GT-P041.md) |

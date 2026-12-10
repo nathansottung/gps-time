@@ -2441,3 +2441,9 @@ Not verified on hardware.
 Added a strict MkDocs Material build and a guarded manual Pages workflow.
 The station runtime has no dependency on the site. Publication remains
 pending.
+
+## 2026-12-10 — GT-P041 verified bootstrap
+
+Added a checksum-verified release bootstrap with a dry run, hardware
+profile selection, and CI fixtures. Documented the core-only Pi image plan.
+No installation or image deployment was run.
