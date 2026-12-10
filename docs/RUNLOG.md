@@ -31,3 +31,4 @@
 | GT-P093 | `gt-p093-data-packs` | Offline versioned reference-pack installer library | Fixture-tested integrity and install; dataset and consumers pending | [GT-P093](handoff/GT-P093.md) |
 | GT-P094 | `gt-p094-clock-fit` | Offline weighted clock offset fit | Synthetic fixture passes; RF node and live coordination pending | [GT-P094](handoff/GT-P094.md) |
 | GT-P095 | `gt-p095-mlat-fixtures` | Offline two-node residuals and three-node fixed-altitude solve | Synthetic fixture passes; reference catalog and trust modules pending | [GT-P095](handoff/GT-P095.md) |
+| GT-P102 | `gt-p102-thunder-range` | Modeled acoustic thunder range from paired timestamps | Synthetic fixture passes; weather and VLF acquisition pending | [GT-P102](handoff/GT-P102.md) |

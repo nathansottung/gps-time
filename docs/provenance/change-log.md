@@ -2511,3 +2511,7 @@ Synthetic fixture passes; RF node and live coordination pending. See [handoff](.
 ## GT-P095 — Offline two-node residuals and three-node fixed-altitude solve
 
 Synthetic fixture passes; reference catalog and trust modules pending. See [handoff](../handoff/GT-P095.md).
+
+## GT-P102 — Modeled acoustic thunder range from paired timestamps
+
+Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../handoff/GT-P102.md).
