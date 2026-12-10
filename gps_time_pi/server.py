@@ -620,6 +620,8 @@ class _HeadWriter:
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 10.0  # bound idle header/body reads on station connections
+
     def end_headers(self):
         # Security headers on every response, including send_error() pages. One strict CSP
         # for everything but the map pages (tar1090, skyaware978), which set their own (tar1090.csp_for).
@@ -944,16 +946,9 @@ class Handler(BaseHTTPRequestHandler):
         Host allowlist -> route -> Origin (same-origin or GTP_ALLOWED_ORIGINS) ->
         Content-Type application/json -> body size -> admin token (not in demo)."""
         p = urlparse(self.path).path
-        # Read (bounded) the body before any refusal, so an early error doesn't
-        # leave unread request bytes on the socket (the client would see a reset).
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            length = -1
-        cap = ROUTE_MAX_BODY.get(p, MAX_BODY)
-        raw = self.rfile.read(length) if 0 < length <= cap else None
-        if raw is None:
-            self.close_connection = True
+        # Close on early refusal, since its body has not been consumed.
+        connection_mode = self.close_connection
+        self.close_connection = True
         if not self._host_ok():
             return
         if p not in POST_ROUTES:
@@ -962,13 +957,23 @@ class Handler(BaseHTTPRequestHandler):
         if not security.origin_allowed(self.headers.get("Origin"), self.headers.get("Host")):
             self._json({"ok": False, "error": "cross-origin request refused"}, code=403)
             return
-        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
         if ctype != "application/json":
             self._json({"ok": False, "error": "Content-Type must be application/json"}, code=415)
             return
-        if raw is None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = -1
+        cap = ROUTE_MAX_BODY.get(p, MAX_BODY)
+        if not 0 < length <= cap:
             self._json({"ok": False, "error": f"request body must be 1..{cap} bytes of JSON"}, code=400)
             return
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            self._json({"ok": False, "error": "incomplete request body"}, code=400)
+            return
+        self.close_connection = connection_mode
         try:
             body = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):

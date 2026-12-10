@@ -2394,3 +2394,8 @@ board-specific oscillator history. Not verified on hardware.
 Hardened migration's local state reads and writes and the installer's state
 ownership step. Root Python startup isolation remains open. Not verified on
 hardware.
+
+## 2026-12-10 — GT-P031 HTTP request intake
+
+Added an idle socket timeout and moved POST routing and header checks before
+body reads. Station load validation remains open. Not verified on hardware.
