@@ -28,6 +28,14 @@ Release signing is waiting on the [GT-P042 tool choice](handoff/GT-P042.md).
 
 - GT-P105 — Optional desktop tray launcher and plan. URL tests pass; native desktop testing pending. [GT-P105](handoff/GT-P105.md)
 
+- GT-P100 — NTS server. Owner hold pending confirmation. [GT-P100](handoff/GT-P100.md)
+
+- GT-P101 — PTP via linuxptp. Owner hold and hardware selection pending. [GT-P101](handoff/GT-P101.md)
+
+- GT-P103 — Additional metrology sensors. Input priorities and samples pending. [GT-P103](handoff/GT-P103.md)
+
+- GT-P104 — Network partner adapters. Partner selection and interface terms pending. [GT-P104](handoff/GT-P104.md)
+
 ## Next 5 tasks, in order
 
 Re-ordered 2026-10-26 (#124): item 1, the rc.11 soak run, is done (clean; v1.4.0 tagged), leaving five items. Earlier, 2026-10-21 (#114): the trained oscillator profile came in as item 6 (owner). Earlier the same day (#110): the module architecture spec came in as item 5, joined by the observation format (#111). Earlier, 2026-10-21 (#99): legacy removal step 7 was done (with 8 and 9), leaving four items. Earlier, 2026-10-19 (#98): the two done items (chrony history semantics, #93; bounded tracking log, #72) left the list, and the dual-band receiver profile came in as next (owner).

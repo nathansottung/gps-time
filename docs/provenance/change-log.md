@@ -2519,3 +2519,19 @@ Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../
 ## GT-P105 — Optional desktop tray launcher and plan
 
 URL tests pass; native desktop testing pending. See [handoff](../handoff/GT-P105.md).
+
+## GT-P100 — NTS server
+
+Owner hold pending confirmation. See [handoff](../handoff/GT-P100.md).
+
+## GT-P101 — PTP via linuxptp
+
+Owner hold and hardware selection pending. See [handoff](../handoff/GT-P101.md).
+
+## GT-P103 — Additional metrology sensors
+
+Input priorities and samples pending. See [handoff](../handoff/GT-P103.md).
+
+## GT-P104 — Network partner adapters
+
+Partner selection and interface terms pending. See [handoff](../handoff/GT-P104.md).

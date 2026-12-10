@@ -65,7 +65,7 @@ server's `/app/` route, including the previously failing 360 px overview.
   GT-P042 is awaiting the signing-tool choice.
 - Later F9P and multi-station validation need physical equipment and the
   planned hardware data. Confirm the existing NTS/PTP hold before
-  implementing GT-P100 and GT-P101.
+  implementing [GT-P100](GT-P100.md) and [GT-P101](GT-P101.md).
 
 ## Aircraft transit feature request
 
@@ -94,10 +94,10 @@ A native Stellarium bridge remains future work.
 
 ## Phase 10 remainder
 
-- GT-P100 and GT-P101 are held pending confirmation of the earlier owner
+- [GT-P100](GT-P100.md) and [GT-P101](GT-P101.md) are held pending confirmation of the earlier owner
   instruction to stop before NTS/PTP.
 - GT-P102 has a modeled acoustic range. Weather and VLF drivers, bearing
   and distributed timing remain open.
-- GT-P103 needs device and format selection for the proposed sensor suite.
-- GT-P104 needs partner selection, terms and sample payloads.
+- [GT-P103](GT-P103.md) needs device and format selection for the proposed sensor suite.
+- [GT-P104](GT-P104.md) needs partner selection, terms and sample payloads.
 - GT-P105 needs a supported tray environment and packaging validation.
