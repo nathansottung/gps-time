@@ -20,3 +20,4 @@
 | GT-P041 | `gt-p041-verified-bootstrap` | Verified Pi bootstrap and image plan | Dry run tested, image stage pending | [GT-P041](handoff/GT-P041.md) |
 | GT-P042 | `gt-p042-signing-decision` | Release bundle signing | Owner decision pending | [GT-P042](handoff/GT-P042.md) |
 | GT-P043 | `gt-p043-web-bundle` | Route chunks, kiosk clock and offline app shell | Browser checks | [GT-P043](handoff/GT-P043.md) |
+| GT-P050 | `gt-p050-pps-history` | PPS uptime, outage rollups and state history | Fixture-tested, Pi validation pending | [GT-P050](handoff/GT-P050.md) |

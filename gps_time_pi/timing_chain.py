@@ -19,7 +19,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
-from . import chrony, evidence, ntpservice, oscillator, references, stability
+from . import chrony, evidence, ntpservice, oscillator, pps_history, references, stability
 from .labels import q
 from .pps import PPSMonitor
 
@@ -800,6 +800,7 @@ class TimingChainService:
         self.boot_config_reader = boot_config_reader or pps.boot_pps_config
         self.clock = clock
         self.sm = PPSStateMachine()
+        self.pps_history = pps_history.History()
         self.stability = stability.Recorder(clock=clock)   # RAM-only phase history for /api/stability
         self.references = references.Tracker(clock=clock, ntpdata_reader=ntpdata_reader)   # /api/references
         self.ntp_service = ntpservice.Tracker(clock=clock, reader=serverstats_reader)        # /api/ntp-service
@@ -860,6 +861,9 @@ class TimingChainService:
         boot = self.tracker.boot_view(now)
         status = acquiring_status(status, boot)
         chain = build_chain(pps_snap, pps_state, gnss, cv, status, events=self.tracker.view(), now=now, boot=boot)
+        self.pps_history.observe(now, chain)
+        events = self.tracker.recent + ([self.tracker.open] if self.tracker.open else [])
+        chain["pps_history"] = self.pps_history.view(events)
         chain["raw"] = {k: self._chrony_inputs.get(f"{k}_text") if self._chrony_inputs.get(f"{k}_ok") else None
                         for k in ("tracking", "sources", "sourcestats")}
         self._pps_selected = status.get("code") == "GPS_PPS"

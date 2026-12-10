@@ -310,6 +310,17 @@ export interface TimingChain {
   classification: { classification: string; confidence: string; boundary: string; notes: string[] } | null;
   stages: TimingStage[];
   events: { open: TimingEvent | null; recent: TimingEvent[] };
+  pps_history?: {
+    current_uptime_s: number | null;
+    last_outage_s: number | null;
+    longest_outage_s: number | null;
+    outages_24h: number;
+    outages_7d: number;
+    availability_pct: number | null;
+    observed_s: number;
+    unavailable_s: number | null;
+    timeline: Array<{ start_utc: string; end_utc: string; state: string }>;
+  } | null;
   boot: {
     phase: string;
     boot_utc: string | null;

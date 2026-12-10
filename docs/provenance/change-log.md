@@ -2457,3 +2457,9 @@ Recorded the owner decision between minisign and cosign keyless signing.
 Split route modules, added a full-screen clock, and made the static
 application shell available offline on secure origins. Station data stays
 live only. Not verified on hardware.
+
+## 2026-12-10 — GT-P050 PPS state history
+
+Added outage rollups and bounded seven-day PPS state observations to
+the diagnostics page. The availability denominator excludes gaps.
+No extra disk writes were added to the PPS poller. Not verified on hardware.
