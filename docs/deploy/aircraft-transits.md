@@ -8,7 +8,7 @@ use local files and need no flight-data service.
 
 The all-sky view shows 360° of azimuth, north at the top and the zenith
 in the center. Lines are short, constant-velocity projections of fresh
-aircraft positions with ADS-B geometric altitude. Sun and Moon markers
+aircraft positions with ADS-B geometric altitude, sampled every ten seconds. Sun and Moon markers
 show their positions at the issue time. Candidate markers show the
 predicted point of closest approach during the next 90 seconds. A
 predicted disk crossing puts the aircraft center within the disk. A

@@ -55,3 +55,11 @@ server's `/app/` route, including the previously failing 360 px overview.
 - Later F9P and multi-station validation need physical equipment and the
   planned hardware data. Confirm the existing NTS/PTP hold before
   implementing GT-P100 and GT-P101.
+
+## Aircraft transit feature request
+
+GT-P080 was developed on `gt-p080-aircraft-transits` directly above the
+GT-P050 branch at the owner's request. GT-P051 through GT-P079 remain open.
+Use the [GT-P080 handoff](GT-P080.md) for the reader data requirements and
+hardware validation. The built-in all-sky view shipped in this branch.
+A native Stellarium bridge remains future work.
