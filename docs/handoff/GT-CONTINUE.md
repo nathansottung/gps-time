@@ -23,16 +23,16 @@ been performed.
 | `gt-p050-pps-history` | `gt-p043-web-bundle` | [#197](https://github.com/nathansottung/gps-time/pull/197) |
 | `gt-p080-aircraft-transits` | `gt-p050-pps-history` | [#198](https://github.com/nathansottung/gps-time/pull/198) |
 | `gt-p080-followups` | `gt-p080-aircraft-transits` | [#199](https://github.com/nathansottung/gps-time/pull/199) |
-| `gt-p081-sky-transits` | `gt-p080-followups` | [GT-P081 handoff](GT-P081.md) |
-| `gt-p082-solar-extras` | `gt-p081-sky-transits` | [GT-P082 handoff](GT-P082.md) |
-| `gt-p090-weather-receivers` | `gt-p082-solar-extras` | [GT-P090 handoff](GT-P090.md) |
-| `gt-p091-lookback` | `gt-p090-weather-receivers` | [GT-P091 handoff](GT-P091.md) |
-| `gt-p092-event-analysis` | `gt-p091-lookback` | [GT-P092 handoff](GT-P092.md) |
-| `gt-p093-data-packs` | `gt-p092-event-analysis` | [GT-P093 handoff](GT-P093.md) |
-| `gt-p094-clock-fit` | `gt-p093-data-packs` | [GT-P094 handoff](GT-P094.md) |
-| `gt-p095-mlat-fixtures` | `gt-p094-clock-fit` | [GT-P095 handoff](GT-P095.md) |
-| `gt-p102-thunder-range` | `gt-p095-mlat-fixtures` | [GT-P102 handoff](GT-P102.md) |
-| `gt-p105-desktop-tray` | `gt-p102-thunder-range` | [GT-P105 handoff](GT-P105.md) |
+| `gt-p081-sky-transits` | `gt-p080-followups` | [#200](https://github.com/nathansottung/gps-time/pull/200) |
+| `gt-p082-solar-extras` | `gt-p081-sky-transits` | [#201](https://github.com/nathansottung/gps-time/pull/201) |
+| `gt-p090-weather-receivers` | `gt-p082-solar-extras` | [#202](https://github.com/nathansottung/gps-time/pull/202) |
+| `gt-p091-lookback` | `gt-p090-weather-receivers` | [#203](https://github.com/nathansottung/gps-time/pull/203) |
+| `gt-p092-event-analysis` | `gt-p091-lookback` | [#204](https://github.com/nathansottung/gps-time/pull/204) |
+| `gt-p093-data-packs` | `gt-p092-event-analysis` | [#205](https://github.com/nathansottung/gps-time/pull/205) |
+| `gt-p094-clock-fit` | `gt-p093-data-packs` | [#206](https://github.com/nathansottung/gps-time/pull/206) |
+| `gt-p095-mlat-fixtures` | `gt-p094-clock-fit` | [#207](https://github.com/nathansottung/gps-time/pull/207) |
+| `gt-p102-thunder-range` | `gt-p095-mlat-fixtures` | [#208](https://github.com/nathansottung/gps-time/pull/208) |
+| `gt-p105-desktop-tray` | `gt-p102-thunder-range` | [#209](https://github.com/nathansottung/gps-time/pull/209) |
 
 Resolve fixes on their original branches, then merge them upward normally.
 Review from the bottom to the top. When the accepted stack and GitHub

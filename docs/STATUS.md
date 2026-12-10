@@ -14,19 +14,19 @@ The [implementation plan](IMPLEMENTATION_PLAN.md) orders upcoming work. See the 
 
 Release signing is waiting on the [GT-P042 tool choice](handoff/GT-P042.md).
 
-- GT-P091 — Bounded UTC look-back buffer. Fixture-tested buffer; capture policy and dashboard pending. [GT-P091](handoff/GT-P091.md)
+- GT-P091 — Bounded UTC look-back buffer. Fixture-tested buffer; capture policy and dashboard pending. [GT-P091](handoff/GT-P091.md) [#203](https://github.com/nathansottung/gps-time/pull/203)
 
-- GT-P092 — Coordinator event picking, correlation and grid location. Synthetic fixture passes; field calibration pending. [GT-P092](handoff/GT-P092.md)
+- GT-P092 — Coordinator event picking, correlation and grid location. Synthetic fixture passes; field calibration pending. [GT-P092](handoff/GT-P092.md) [#204](https://github.com/nathansottung/gps-time/pull/204)
 
-- GT-P093 — Offline versioned reference-pack installer library. Fixture-tested integrity and install; dataset and consumers pending. [GT-P093](handoff/GT-P093.md)
+- GT-P093 — Offline versioned reference-pack installer library. Fixture-tested integrity and install; dataset and consumers pending. [GT-P093](handoff/GT-P093.md) [#205](https://github.com/nathansottung/gps-time/pull/205)
 
-- GT-P094 — Offline weighted clock offset fit. Synthetic fixture passes; RF node and live coordination pending. [GT-P094](handoff/GT-P094.md)
+- GT-P094 — Offline weighted clock offset fit. Synthetic fixture passes; RF node and live coordination pending. [GT-P094](handoff/GT-P094.md) [#206](https://github.com/nathansottung/gps-time/pull/206)
 
-- GT-P095 — Offline two-node residuals and three-node fixed-altitude solve. Synthetic fixture passes; reference catalog and trust modules pending. [GT-P095](handoff/GT-P095.md)
+- GT-P095 — Offline two-node residuals and three-node fixed-altitude solve. Synthetic fixture passes; reference catalog and trust modules pending. [GT-P095](handoff/GT-P095.md) [#207](https://github.com/nathansottung/gps-time/pull/207)
 
-- GT-P102 — Modeled acoustic thunder range from paired timestamps. Synthetic fixture passes; weather and VLF acquisition pending. [GT-P102](handoff/GT-P102.md)
+- GT-P102 — Modeled acoustic thunder range from paired timestamps. Synthetic fixture passes; weather and VLF acquisition pending. [GT-P102](handoff/GT-P102.md) [#208](https://github.com/nathansottung/gps-time/pull/208)
 
-- GT-P105 — Optional desktop tray launcher and plan. URL tests pass; native desktop testing pending. [GT-P105](handoff/GT-P105.md)
+- GT-P105 — Optional desktop tray launcher and plan. URL tests pass; native desktop testing pending. [GT-P105](handoff/GT-P105.md) [#209](https://github.com/nathansottung/gps-time/pull/209)
 
 - GT-P100 — NTS server. Owner hold pending confirmation. [GT-P100](handoff/GT-P100.md)
 
