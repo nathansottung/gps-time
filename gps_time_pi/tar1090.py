@@ -175,3 +175,15 @@ def status(cfg, websdr_active=None, data_dir=None, now=None, websdr_978=None, sk
                  "dongle, so tracking pauses and resumes when it stops. The viewer's browser loads map tiles from the "
                  "chosen map layer's servers (OpenStreetMap by default)."),
     }
+
+
+def aircraft_snapshot():
+    """Bounded read of the local 1090 MHz decoder snapshot."""
+    with open(os.path.join(dirs()[1], "aircraft.json"), "rb") as source:
+        raw = source.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("aircraft snapshot exceeds size limit")
+    decoded = json.loads(raw)
+    if not isinstance(decoded, dict):
+        raise ValueError("aircraft snapshot is not an object")
+    return decoded

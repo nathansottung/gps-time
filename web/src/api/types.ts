@@ -1288,3 +1288,12 @@ export interface AuthState {
 }
 
 export interface LoginResult { ok: boolean; remembered?: boolean; expires_utc?: string; simulated?: boolean; detail?: string }
+
+export type AircraftTransitForecast =
+  | { available: false; reason: string }
+  | { available: true; provenance: 'predicted'; generated_utc: string; horizon_s: number;
+      candidates: Array<{ aircraft: string; body: 'Sun' | 'Moon'; in_s: number;
+        separation_deg: number; disk_radius_deg: number; uncertainty_deg: number;
+        centerline_on_disk: boolean; point: [number, number] }>;
+      tracks: Array<{ aircraft: string; points: Array<[number, number]> }>;
+      bodies: Array<{ body: 'Sun' | 'Moon'; point: [number, number] }> };

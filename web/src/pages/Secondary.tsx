@@ -20,6 +20,7 @@ import { ModuleReadiness, ModuleSettings, SdrReceivers } from '../components/sdr
 import { CapabilityCard } from '../components/skymap';
 import { FeedersCard } from '../components/feeders';
 import { AircraftMapCards } from '../components/aircraftmap';
+import { AircraftTransitCard } from '../components/aircraft-transits';
 import { SunDays, MoonPhaseIcon } from './Overview';
 import { DateNav, DayBarCard, NightCard } from '../components/almanac';
 import { timeOnDay, todayIn } from '../lib/almanac';
@@ -398,6 +399,7 @@ export function Aviation() {
       </div>
 
       <AircraftMapCards />
+      <AircraftTransitCard />
     </div>
   );
 }

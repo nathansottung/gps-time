@@ -52,7 +52,7 @@ import platform
 
 from . import (__version__, astro, catalog, chrony, config, demo, gps, localtime, satellites, security,
                shadow, system, timescales, timing_chain)
-from . import airband, capability, clips, feeders, sdr, skymap, tar1090, timequality, websdr
+from . import aircraft_transits, airband, capability, clips, feeders, sdr, skymap, tar1090, timequality, websdr
 from .modkit import settings as modsettings
 
 _HERE = os.path.dirname(__file__)
@@ -1001,6 +1001,20 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(demo.time_quality() if DEMO_MODE else memo(("timequality",), 5.0, timequality.current))
             elif p == "/api/airband":
                 self._json(demo.airband_status(config.load()) if DEMO_MODE else airband.status(config.load()))
+            elif p == "/api/aircraft-transits":
+                cfg = config.load()
+                site = aircraft_transits.observer_site(cfg)
+                if DEMO_MODE or cfg.get("location_display") != "exact":
+                    self._json({"available": False, "reason": "Forecasts require a live station in exact location mode."})
+                elif site is None:
+                    self._json({"available": False, "reason": "A station survey with ellipsoid height is required."})
+                else:
+                    coordinates = tuple(site[key] for key in ("lat", "lon", "alt_hae"))
+                    result = memo(("aircraft-transits", coordinates), 3.0,
+                                  lambda: aircraft_transits.predict(site, time.time()))
+                    if aircraft_transits.observer_site(config.load()) != site:
+                        result = {"available": False, "reason": "Station location changed; refresh the forecast."}
+                    self._json(result)
             elif p == "/api/aircraft-map":
                 # Paused only for the map whose dongle the web SDR is running on.
                 active = None if DEMO_MODE else websdr.unit_active()

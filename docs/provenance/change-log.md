@@ -2463,3 +2463,10 @@ live only. Not verified on hardware.
 Added outage rollups and bounded seven-day PPS state observations to
 the diagnostics page. The availability denominator excludes gaps.
 No extra disk writes were added to the PPS poller. Not verified on hardware.
+
+## 2026-12-10 — GT-P080 aircraft crossings
+
+Added short-horizon aircraft crossing candidates from local readsb data and
+the station ephemeris, an observer-relative all-sky view, and a solar viewing
+acknowledgment. Forecasts are disabled in hidden and rounded location modes.
+Not verified on hardware.

@@ -21,3 +21,4 @@
 | GT-P042 | `gt-p042-signing-decision` | Release bundle signing | Owner decision pending | [GT-P042](handoff/GT-P042.md) |
 | GT-P043 | `gt-p043-web-bundle` | Route chunks, kiosk clock and offline app shell | Browser checks | [GT-P043](handoff/GT-P043.md) |
 | GT-P050 | `gt-p050-pps-history` | PPS uptime, outage rollups and state history | Fixture-tested, Pi validation pending | [GT-P050](handoff/GT-P050.md) |
+| GT-P080 | `gt-p080-aircraft-transits` | Local ADS-B aircraft crossing forecast and sky paths | Fixture validation, Pi validation pending | [GT-P080](handoff/GT-P080.md) |
