@@ -2,7 +2,7 @@
 
 This is the canonical place for ideas raised during project scoping. A feature appearing here is **not** a claim that it is implemented.
 
-Implementation progress is tracked in [STATUS](../STATUS.md). Historical labels below describe the baseline. Experimental, Research, Deferred and Supported use the [documentation contract’s maturity vocabulary](../README.md#feature-maturity-vocabulary). Module promotion follows the [maintainer criteria](../../MAINTAINERS.md).
+Implementation progress is tracked in [STATUS](../STATUS.md). Historical labels below describe the baseline. Experimental, Research, Deferred and Supported use the [documentation contract’s maturity vocabulary](../README.md#feature-maturity-vocabulary). Module promotion follows the [maintainer criteria](https://github.com/nathansottung/gps-time/blob/main/MAINTAINERS.md).
 
 ## A. Timing core and metrology
 

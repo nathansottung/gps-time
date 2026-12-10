@@ -32,7 +32,7 @@ python -m gps_time_pi.modkit demo my-sensor        # run it from its fixtures, p
 
 ## 2. Fill in the manifest
 
-`module.toml` (schema: [`schemas/manifest.v1.json`](../../schemas/manifest.v1.json)):
+`module.toml` (schema: [`schemas/manifest.v1.json`](https://github.com/nathansottung/gps-time/blob/main/schemas/manifest.v1.json)):
 
 | Field | Meaning |
 |---|---|
@@ -100,14 +100,14 @@ On Windows (desktop demo) the sandbox isn't available. `python -m gps_time_pi.mo
 - **Output on the page:** Administration → Experimental modules shows each enabled module's latest observation or result while the supervisor reports (#142).
   - **What is shown:** labeled values only, with their age.
   - **What is never shown:** positions, and values without a provenance label.
-- [`modules/sdr-pps-marker/`](../../modules/sdr-pps-marker/README.md), the first module: a research source that finds the PPS pulse inside an SDR's samples. Its live capture (#140) reads an RTL-SDR through `rtl_tcp`, a separate service (`system/gps-time-rtl-tcp.service`, not installed by `install.sh`). It needs `network = true`, limited to localhost by a drop-in on the module service, and RAM storage. `python -m gps_time_pi.modkit demo sdr-pps-marker` runs it on synthetic data.
-- [`modules/reference-adsb/`](../../modules/reference-adsb/README.md), the pattern for self-reported references: aircraft on 1090 and 978 MHz from a local decoder's `aircraft.json`.
+- [`modules/sdr-pps-marker/`](https://github.com/nathansottung/gps-time/blob/main/modules/sdr-pps-marker/README.md), the first module: a research source that finds the PPS pulse inside an SDR's samples. Its live capture (#140) reads an RTL-SDR through `rtl_tcp`, a separate service (`system/gps-time-rtl-tcp.service`, not installed by `install.sh`). It needs `network = true`, limited to localhost by a drop-in on the module service, and RAM storage. `python -m gps_time_pi.modkit demo sdr-pps-marker` runs it on synthetic data.
+- [`modules/reference-adsb/`](https://github.com/nathansottung/gps-time/blob/main/modules/reference-adsb/README.md), the pattern for self-reported references: aircraft on 1090 and 978 MHz from a local decoder's `aircraft.json`.
   - Positions are `external` and checked before use; rejections are counted by reason.
   - It is both a `reference` (`list`, `predict`) and a `source`, because the host runs a module's `source` entry; the source emits what the reference computes.
   - `python -m gps_time_pi.modkit demo reference-adsb` replays its synthetic fixtures.
-- [`modules/reference-broadcast-towers/`](../../modules/reference-broadcast-towers/README.md), the pattern for references from public records: FM, ATSC and NOAA Weather Radio transmitters.
+- [`modules/reference-broadcast-towers/`](https://github.com/nathansottung/gps-time/blob/main/modules/reference-broadcast-towers/README.md), the pattern for references from public records: FM, ATSC and NOAA Weather Radio transmitters.
   - The module has no network permission. The operator builds its offline cache with `build_cache.py` from exported records, and every position keeps its source and date.
   - `python -m gps_time_pi.modkit demo reference-broadcast-towers` predicts from its synthetic cache.
-- [`modules/analysis-tower-delay-check/`](../../modules/analysis-tower-delay-check/README.md), the first `analysis`: measured against predicted tower delays, from PPS-marker-timed observation files. It finds the ATSC A/53 field sync, and does FM correlation between two sites' captures (TDOA, where the unknown emission time cancels). Needs numpy (a station dependency).
+- [`modules/analysis-tower-delay-check/`](https://github.com/nathansottung/gps-time/blob/main/modules/analysis-tower-delay-check/README.md), the first `analysis`: measured against predicted tower delays, from PPS-marker-timed observation files. It finds the ATSC A/53 field sync, and does FM correlation between two sites' captures (TDOA, where the unknown emission time cancels). Needs numpy (a station dependency).
   - It emits `result/1` with inferred verdicts that never name a cause.
   - The host runs only `source` entries, so an analysis runs from its own command line: `python -m tower_delay_check demo` (from its folder).

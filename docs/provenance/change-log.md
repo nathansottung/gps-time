@@ -2435,3 +2435,9 @@ remain open in the handoff. Not verified on hardware.
 Added an offline report of counter increases and overlapping station
 observations. The report keeps resets and unattributed intervals separate.
 Not verified on hardware.
+
+## 2026-12-10 — GT-P040 documentation site build
+
+Added a strict MkDocs Material build and a guarded manual Pages workflow.
+The station runtime has no dependency on the site. Publication remains
+pending.

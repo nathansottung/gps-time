@@ -126,7 +126,7 @@ Owner, 2026-10-19: queue the remaining parity items so the legacy pages can be r
 
 Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.md`, `roadmap/ROADMAP-SDR-RF-OBSERVATORY.md` (scoping), `roadmap/ROADMAP-WEB-UPDATES.md` (FUTURE, low priority; not before the station has run stably on v1.4.0), `roadmap/ROADMAP-OSCILLATOR-AND-MISC.md` (§1 oscillator profile: done, rows OSC; §4 script done; the rest FUTURE), `roadmap/ROADMAP-GEOPHYSICS-DISTRIBUTED-SCIENCE.md` (FUTURE, research; after v1.4.0 and the oscillator profile), `roadmap/ROADMAP-SENSOR-FUSION.md` (FUTURE; extends the geophysics roadmap), `specs/SPEC-COORDINATOR.md` (PLANNED; required before any multi-station feature), `specs/SPEC-RF-TASKING-AND-FM-TDOA-TRIAL.md` (OPTION, planned; extends the RF node spec), `specs/SPEC-RF-REFERENCE-SIGNALS-AND-TRUST.md` (OPTION, planned; extends the RF tasking spec), `specs/SPEC-SDR-PPS-MARKER.md` (RESEARCH; step 1 done, rows PPSM), `hardware/HARDWARE-REFERENCE-NODE.md` (DRAFT parts list). All of them, by phase, for outside readers: `ROADMAP.md`.
 
-**Totals:** 606 rows: 380 done, 10 in progress, 33 next, 183 planned.
+**Totals:** 607 rows: 380 done, 11 in progress, 33 next, 183 planned.
 
 ## Status table
 
@@ -491,6 +491,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Review | GT-P031 | HTTP request load limits | in progress | Connection and almanac limits, unit caps and an idle/loaded monitor implemented. Not verified on hardware. | |
 | Review | GT-P032 | Dependency integrity and low-priority review items | in progress | Pinned wheels and sole-primary APT key verification. Ephemeris and module OS-user decisions pending. | |
 | Hardware | GT-P033 | Report missed PPS counter increases alongside station activity | done | Synthetic timestamps exercised. Historical 176-pulse capture pending. | |
+| Repo | GT-P040 | Build the documentation site in CI | in progress | MkDocs Material build verified locally. Owner Pages setup and publication pending. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |
 | Repo |  | Workflow actions pinned to commit SHAs; CI guard | done |  | [#18](https://github.com/nathansottung/gps-time/pull/18) |
