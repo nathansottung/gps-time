@@ -20,6 +20,7 @@ import { ModuleReadiness, ModuleSettings, SdrReceivers } from '../components/sdr
 import { CapabilityCard } from '../components/skymap';
 import { FeedersCard } from '../components/feeders';
 import { AircraftMapCards } from '../components/aircraftmap';
+import { SatelliteTransitCard } from '../components/satellite-transits';
 import { AircraftTransitCard } from '../components/aircraft-transits';
 import { SunDays, MoonPhaseIcon } from './Overview';
 import { DateNav, DayBarCard, NightCard } from '../components/almanac';
@@ -33,7 +34,6 @@ const TZ = browserTimeZone();
 
 // ─── Sun & Astronomy ──────────────────────────────────────────────────────────
 export function SunAstronomy() {
-  const [safetyAck, setSafetyAck] = useState(false);
   const [tab, setTab] = useState('Sun & Moon');
   const { api, core } = useStation();
   // Date navigation (parity 8): any date the ephemeris covers; times in the browser's zone.
@@ -194,35 +194,7 @@ export function SunAstronomy() {
             </div>
           </CardBody>
         </Card>
-        <Planned title="Transit & Alignment Predictions" needs="satellite pass and transit predictions">
-        <Card>
-          <CardHeader title="Transit & Alignment Predictions" badge={<MaturityBadge level="experimental" />} />
-          <CardBody>
-            <div className="space-y-2">
-              {[
-                { event:'ISS transit (Sun)', time:'16:32:41', dur:'0.8s', note:'Requires safe solar equipment' },
-                { event:'ISS transit (Moon)', time:'Tomorrow 02:14', dur:'1.2s', note:'Naked-eye feasible' },
-              ].map(e => (
-                <div key={e.event} className="p-2 rounded-[2px] text-[11px]" style={{ background:'var(--bg)', border:'1px solid var(--border)' }}>
-                  <div className="flex justify-between"><span style={{ color:'var(--t2)' }}>{e.event}</span><span className="mono" style={{ color:'var(--live)' }}>{e.time}</span></div>
-                  <div className="text-[10px]" style={{ color:'var(--t3)' }}>Duration: {e.dur} · {e.note}</div>
-                </div>
-              ))}
-            </div>
-            {!safetyAck ? (
-              <div className="mt-3 p-2 rounded-[2px]" style={{ background:'var(--warn-bg)', border:'1px solid var(--warn-border)', color:'var(--warn-text)' }}>
-                <div className="text-[10px] mb-2">Solar transit predictions are disabled until you acknowledge safe observing requirements.</div>
-                <button onClick={() => setSafetyAck(true)}
-                  className="px-3 py-1 text-[10px] mono rounded-[2px]" style={{ border:'1px solid var(--warn-border)', color:'var(--warn-text)' }}>
-                  I understand the hazard and am responsible for safe equipment
-                </button>
-              </div>
-            ) : (
-              <div className="mt-2 text-[10px]" style={{ color:'var(--good-text)' }}>Solar transit predictions enabled. You are responsible for safe equipment.</div>
-            )}
-          </CardBody>
-        </Card>
-        </Planned>
+        <SatelliteTransitCard />
       </div>
       </>}
     </div>

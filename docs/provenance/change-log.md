@@ -2476,3 +2476,8 @@ Not verified on hardware.
 Added an empty hidden-mode response, rounded observer forecasts, independent
 position confirmation, and track maneuver limits. The uncertainty envelope
 grows with forecast lead time.
+
+## 2026-12-10 — GT-P081 satellite and camera-field forecasts
+
+Added selected satellite forecasts using cached orbital elements, with Sun
+and Moon disk checks and a camera-field trail. Radiosonde support is pending.

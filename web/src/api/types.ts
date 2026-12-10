@@ -1297,3 +1297,9 @@ export type AircraftTransitForecast =
         centerline_on_disk: boolean; point: [number, number] }>;
       tracks: Array<{ aircraft: string; points: Array<[number, number]> }>;
       bodies: Array<{ body: 'Sun' | 'Moon'; point: [number, number] }> };
+
+export type SatelliteTransitForecast =
+  | { available: false; reason: string }
+  | { available: true; satellite: string; generated_utc: string; horizon_s: number;
+      crossings: Array<{ body: 'Sun' | 'Moon'; in_s: number; separation_deg: number }>;
+      camera_trail: Array<{ in_s: number; point: [number, number] }> };

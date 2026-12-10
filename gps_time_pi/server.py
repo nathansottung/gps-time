@@ -52,7 +52,7 @@ import platform
 
 from . import (__version__, astro, catalog, chrony, config, demo, gps, localtime, satellites, security,
                shadow, system, timescales, timing_chain)
-from . import aircraft_transits, airband, capability, clips, feeders, sdr, skymap, tar1090, timequality, websdr
+from . import aircraft_transits, airband, capability, clips, feeders, sdr, sky_transits, skymap, tar1090, timequality, websdr
 from .modkit import settings as modsettings
 
 _HERE = os.path.dirname(__file__)
@@ -945,6 +945,43 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(stability_payload())
             elif p == "/api/shadow":
                 self._json(shadow_payload(qs))
+            elif p == "/api/sky-transits":
+                cfg = config.load()
+                mode = cfg.get("location_display", "exact")
+                site = aircraft_transits.observer_site(cfg)
+                if mode == "hidden":
+                    self._send("", "text/plain", code=204, cache="no-store")
+                    return
+                if DEMO_MODE or site is None:
+                    self._json({"available": False, "reason": "Forecast needs a live surveyed station."})
+                    return
+                sat = _float_arg(qs, "sat", 1, 999999999)
+                if sat is None or not sat.is_integer():
+                    self._json({"available": False, "reason": "Choose a NORAD catalogue number."}, code=400)
+                    return
+                camera = tuple(_float_arg(qs, field, lo, hi) for field, lo, hi in (
+                    ("az", 0, 360), ("alt", 0, 90), ("fov", 0.1, 90)
+                ))
+                if any(field in qs for field in ("az", "alt", "fov")) and None in camera:
+                    self._json({"available": False, "reason": "Supply valid azimuth, altitude and field diameter."}, code=400)
+                    return
+                slots = getattr(self.server, "almanac_slots", None)
+                if slots is not None and not slots.acquire(False):
+                    self._json({"available": False, "reason": "Sky calculations are busy."}, code=503)
+                    return
+                try:
+                    result = sky_transits.satellite_report(site, datetime.now(timezone.utc), int(sat),
+                                                          camera if None not in camera else None)
+                finally:
+                    if slots is not None:
+                        slots.release()
+                latest = config.load()
+                if latest.get("location_display") == "hidden":
+                    self._send("", "text/plain", code=204, cache="no-store")
+                elif aircraft_transits.observer_site(latest) != site:
+                    self._json({"available": False, "reason": "Station location changed; refresh the forecast."})
+                else:
+                    self._json(result)
             elif p == "/api/satellites":
                 self._json(satellites_payload(qs))
             elif p == "/api/evidence":
