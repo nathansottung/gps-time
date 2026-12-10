@@ -28,3 +28,4 @@
 | GT-P090 | `gt-p090-weather-receivers` | Example weather source and declarative receiver profiles | Fixtures covered, hardware pending | [GT-P090](handoff/GT-P090.md) |
 | GT-P091 | `gt-p091-lookback` | Bounded UTC look-back buffer | Fixture-tested buffer; capture policy and dashboard pending | [GT-P091](handoff/GT-P091.md) |
 | GT-P092 | `gt-p092-event-analysis` | Coordinator event picking, correlation and grid location | Synthetic fixture passes; field calibration pending | [GT-P092](handoff/GT-P092.md) |
+| GT-P093 | `gt-p093-data-packs` | Offline versioned reference-pack installer library | Fixture-tested integrity and install; dataset and consumers pending | [GT-P093](handoff/GT-P093.md) |

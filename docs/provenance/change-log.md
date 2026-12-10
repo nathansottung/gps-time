@@ -2499,3 +2499,7 @@ Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../ha
 ## GT-P092 — Coordinator event picking, correlation and grid location
 
 Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT-P092.md).
+
+## GT-P093 — Offline versioned reference-pack installer library
+
+Fixture-tested integrity and install; dataset and consumers pending. See [handoff](../handoff/GT-P093.md).
