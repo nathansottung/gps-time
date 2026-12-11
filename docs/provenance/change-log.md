@@ -2476,3 +2476,8 @@ Not verified on hardware.
 Added an empty hidden-mode response, rounded observer forecasts, independent
 position confirmation, and track maneuver limits. The uncertainty envelope
 grows with forecast lead time.
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.

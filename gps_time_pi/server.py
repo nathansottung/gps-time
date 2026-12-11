@@ -1003,13 +1003,14 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(demo.airband_status(config.load()) if DEMO_MODE else airband.status(config.load()))
             elif p == "/api/aircraft-transits":
                 cfg = config.load()
-                site = aircraft_transits.observer_site(cfg)
                 mode = cfg.get("location_display", "exact")
                 if mode == "hidden":
                     self._send("", "text/plain", code=204, cache="no-store")
+                elif mode != "exact":
+                    self._json({"available": False, "reason": "Transit forecasts need exact location mode."})
                 elif DEMO_MODE:
                     self._json({"available": False, "reason": "Forecasts require a live station."})
-                elif site is None:
+                elif (site := aircraft_transits.observer_site(cfg)) is None:
                     self._json({"available": False, "reason": "A station survey with ellipsoid height is required."})
                 else:
                     coordinates = tuple(site[key] for key in ("lat", "lon", "alt_hae"))
@@ -1018,7 +1019,9 @@ class Handler(BaseHTTPRequestHandler):
                     latest = config.load()
                     if latest.get("location_display") == "hidden":
                         self._send("", "text/plain", code=204, cache="no-store")
-                    elif latest.get("location_display", "exact") != mode or aircraft_transits.observer_site(latest) != site:
+                    elif latest.get("location_display", "exact") != "exact":
+                        self._json({"available": False, "reason": "Transit forecasts need exact location mode."})
+                    elif aircraft_transits.observer_site(latest) != site:
                         self._json({"available": False, "reason": "Station location changed; refresh the forecast."})
                     else:
                         self._json(result)
