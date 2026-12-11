@@ -79,6 +79,8 @@ A native Stellarium bridge remains future work.
 ## Phase 8 remainder
 
 - Validate the aircraft track limits and freshness on a live receiver.
+  Aircraft forecasts require exact location mode. Candidate search extends
+  at most 0.75° beyond the disk edge.
 - GT-P081 needs an owner-selected radiosonde source and its data contract.
 - GT-P082 still needs WMM coefficients and a global greyline overlay.
 
