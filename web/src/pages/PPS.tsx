@@ -19,6 +19,16 @@ const sec = (s: number | null | undefined) => (s === null || s === undefined ? n
 const noSamples = (ref: { reach: Measured<string> }) => val(ref.reach) === '0';
 const signed = (s: number | null | undefined) => (s === null || s === undefined ? null : `${s >= 0 ? '+' : '−'}${fmtSeconds(s)}`);
 
+const HISTORY_LABELS: Record<string, string> = {
+  gnss_pps_healthy: 'GNSS and PPS healthy',
+  gnss_healthy_pps_failed: 'GNSS healthy, PPS failed',
+  gnss_pps_failed: 'GNSS and PPS failed',
+  pps_not_selected: 'PPS present, chrony did not select it',
+  network_failover: 'Network failover',
+  holdover: 'Holdover',
+  unknown: 'Unknown',
+};
+
 function Section({ title, children, prov }: { title: string; children: ReactNode; prov?: Measured['provenance'] }) {
   return (
     <Card>
@@ -318,6 +328,28 @@ export default function PPS() {
           );
         })()}
       </Section>
+
+      {c.pps_history && <Section title="PPS history" prov="calculated">
+        <MetricRow label="Current observed PPS uptime" value={fmtDuration(c.pps_history.current_uptime_s)} />
+        <MetricRow label="Last / longest recorded outage"
+          value={`${fmtDuration(c.pps_history.last_outage_s)} / ${fmtDuration(c.pps_history.longest_outage_s)}`} />
+        <MetricRow label="Recorded outages · 24 h / 7 d" value={`${c.pps_history.outages_24h} / ${c.pps_history.outages_7d}`} />
+        <MetricRow label="Availability during observed time"
+          value={c.pps_history.availability_pct === null ? 'Unknown' : `${c.pps_history.availability_pct}%`} />
+        <MetricRow label="Observed unavailable time" value={fmtDuration(c.pps_history.unavailable_s)} />
+        <p className="text-[10px] mt-2" style={{ color: 'var(--t3)' }}>
+          Coverage: {fmtDuration(c.pps_history.observed_s)} in this service run, within the last 7 days.
+          Observation gaps are excluded. Outage counts use the retained event records.
+        </p>
+        {!!c.pps_history.timeline.length && <details className="mt-2 text-[11px]">
+          <summary>Recent PPS state intervals</summary>
+          <ul className="space-y-1 mt-1">
+            {c.pps_history.timeline.map(interval => <li key={interval.start_utc}>
+              {fmtUtc(interval.start_utc)} – {fmtUtc(interval.end_utc)} · {HISTORY_LABELS[interval.state] ?? 'Unknown'}
+            </li>)}
+          </ul>
+        </details>}
+      </Section>}
 
       <Section title="PPS outage events" prov="observed">
         {events.length ? events.map(e => <EventRow key={e.id} e={e} />)

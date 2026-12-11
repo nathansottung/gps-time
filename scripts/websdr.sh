@@ -170,7 +170,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL --max-time 60 "$REPO/openwebrx-plus.gpg" -o "$TMP/key" \
   || fail "the OpenWebRX+ signing key could not be downloaded"
-GOT="$(gpg --show-keys --with-colons "$TMP/key" 2>/dev/null | awk -F: '$1 == "fpr" {print $10; exit}')"
+. "$(dirname "$0")/apt-signing-key.sh"
+GOT="$(apt_primary_fingerprint "$TMP/key")" || GOT=""
 [ "$GOT" = "$KEY_FPR" ] || fail "the OpenWebRX+ signing key's fingerprint is '${GOT:-none}', not $KEY_FPR"
 install -d -m 0755 "$(dirname "$KEYRING")" "$(dirname "$SOURCES")"
 gpg --yes --dearmor -o "$KEYRING.tmp" "$TMP/key" && chmod 0644 "$KEYRING.tmp" && mv -f "$KEYRING.tmp" "$KEYRING" \
