@@ -18,7 +18,7 @@ One encrypted file carries the station's config, keys, survey and oscillator log
 ## Export, on the old card
 
 ```sh
-sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.migrate export ~/station.gtpmig
+sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.migrate export ~/station.gtpmig
 ```
 
 - **It asks for a passphrase twice** (at least 12 characters). The passphrase is never taken from the command line or the environment.
@@ -31,8 +31,8 @@ After `install.sh` has run on the new card (it creates the users the files belon
 
 ```sh
 sudo systemctl stop gps-time-pi
-sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.migrate import ~/station.gtpmig --dry-run
-sudo /opt/gps-time-pi/venv/bin/python -m gps_time_pi.migrate import ~/station.gtpmig
+sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.migrate import ~/station.gtpmig --dry-run
+sudo /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.migrate import ~/station.gtpmig
 sudo systemctl start gps-time-pi
 ```
 
@@ -48,6 +48,20 @@ sudo systemctl start gps-time-pi
 - **Don't run the old card as a station again.** It has the same station key, and two stations must never sign with one key.
 - **Same antenna, new site:** the survey in `config.json` is the old site's. Reset it on Administration → Position survey once the antenna is in its new place.
 - **The privacy mode moves with the config.** A hidden station stays hidden.
+
+## Pi 4 to Pi 5 checklist
+
+1. Export the encrypted archive on the Pi 4 and save it outside the station.
+2. Prepare the Pi 5 with its own OS and [hardware profile](../HARDWARE-PROFILES.md).
+   Check the UART, PPS source, RTC and any SDR assignments before import.
+   For the HackerGadgets board, use the [HAT preflight](hackergadgets-aio.md).
+   Boot overlays, chrony settings and gpsd configuration belong to the new board.
+3. Stop the new station service, use the import dry run, and check its file list.
+4. Import and start the Pi 5. Confirm the survey, privacy mode and station key
+   moved. The Pi 4 oscillator log should be set aside on first startup and the
+   Pi 5 should begin its own history.
+5. Check the selected PPS source and observe a hardware soak before relying on
+   the new installation. Leave the old station service stopped.
 
 ## Not verified
 

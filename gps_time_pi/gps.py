@@ -59,13 +59,19 @@ def _poll(timeout=3.0):
     try:
         with socket.create_connection(("127.0.0.1", 2947), timeout=2) as s:
             s.sendall(b'?WATCH={"enable":true,"json":true}\n')
-            s.settimeout(1.5)
-            buf, deadline = b"", time.time() + timeout
-            while time.time() < deadline and not (tpv and sky):
+            buf, deadline = b"", time.monotonic() + timeout
+            while not (tpv and sky):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                s.settimeout(remaining)
                 try:
-                    buf += s.recv(65536)
+                    chunk = s.recv(65536)
                 except socket.timeout:
                     break
+                if not chunk:
+                    break
+                buf += chunk
                 *lines, buf = buf.split(b"\n")
                 for line in lines:
                     try:

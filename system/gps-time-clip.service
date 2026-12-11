@@ -14,7 +14,7 @@ User=gps-time
 WorkingDirectory=/opt/gps-time-pi
 Environment=GTP_CONFIG=/opt/gps-time-pi/config.json
 EnvironmentFile=-/etc/default/gps-time-clips
-ExecStart=/opt/gps-time-pi/venv/bin/python -m gps_time_pi.clips record
+ExecStart=/opt/gps-time-runtime/venv/bin/python -m gps_time_pi.clips record
 TimeoutStartSec=180
 Nice=5
 IPAddressAllow=localhost

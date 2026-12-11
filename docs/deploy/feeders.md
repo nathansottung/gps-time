@@ -23,7 +23,12 @@ When the exact location is being shared, it says so first.
 
 **Hidden privacy mode:** MLAT can't be turned on. Switching to hidden turns it off and restarts PiAware without it. PiAware's start-up helper also refuses MLAT whenever `config.json` says hidden.
 
-**978 MHz UAT:** PiAware is the feeder here that takes UAT. Before each start, its helper sets `uat-receiver-type other` with `uat-receiver-host 127.0.0.1` and `uat-receiver-port 30978` (dump978-fa's raw output) when `GTP_SDR_978_SERIAL` has a dongle and `gps-time-dump978` is enabled, and `uat-receiver-type none` otherwise. The Beast feeders send readsb's 1090 MHz messages only. Not verified on a Pi: PiAware reading dump978-fa this way.
+**978 MHz UAT:** PiAware is the feeder here that takes UAT. Before each start, its helper sets `uat-receiver-type other` with `uat-receiver-host 127.0.0.1` and `uat-receiver-port 30978` (dump978-fa's raw output) when `GTP_SDR_978_SERIAL` has a dongle and `gps-time-dump978` is enabled, and `uat-receiver-type none` otherwise. The Beast feeders send readsb's 1090 MHz messages only. PiAware documents the
+[`uat-receiver-type`, `uat-receiver-host` and `uat-receiver-port` settings](https://github.com/flightaware/piaware/blob/8480286b449e88d8446bc56068ef80eb2d8c8c82/package/fa_piaware_config.tcl#L1069-L1071),
+and its [UAT startup code](https://github.com/flightaware/piaware/blob/8480286b449e88d8446bc56068ef80eb2d8c8c82/programs/piaware/faup978.tcl)
+uses them to select its receiver. The configured Beast services use this
+project's existing 1090 MHz input. PiAware reading dump978-fa is not verified
+on hardware.
 
 ## Install
 

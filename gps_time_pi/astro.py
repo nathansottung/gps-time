@@ -12,6 +12,7 @@ silently at runtime). Valid 1849–2150; we enforce 1850–2149 inclusive.
 Coordinates accepted as J2000/ICRS; Skyfield handles precession/nutation.
 """
 
+import math
 import os
 from datetime import date as _date
 from datetime import datetime, timedelta, timezone
@@ -472,3 +473,15 @@ def sky_snapshot(site, when, target=None):
 
     return {"available": True, "stars": vis, "lines": lines,
             "bodies": bodies, "target": tgt}
+
+
+def transit_disks(site, start, horizon_s):
+    """Apparent altitude, azimuth and angular radius at both forecast endpoints."""
+    times = _S["ts"].from_datetimes([start, start + timedelta(seconds=horizon_s)])
+    observer = (_S["earth"] + _observer(site)).at(times)
+    out = {}
+    for name, radius_km in (("Sun", 695700), ("Moon", 1737.4)):
+        alt, az, distance = observer.observe(_S[name.lower()]).apparent().altaz()
+        out[name] = [(float(a), float(z), math.degrees(math.asin(radius_km / float(r))))
+                     for a, z, r in zip(alt.degrees, az.degrees, distance.km)]
+    return out

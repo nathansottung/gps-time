@@ -2,7 +2,7 @@
 
 GPS Time turns a Raspberry Pi and a GNSS receiver into a Stratum-1 time server that shows how good its time is, and why. Science and radio work is built on top of that timing core, without becoming a dependency of it. It works offline; there is no mandatory cloud.
 
-This page lists every specification and roadmap in the repository, by phase. Counts are rows in [`STATUS.md`](STATUS.md) on 2026-10-19; `STATUS.md` is the authoritative, per-item list and is updated in every pull request.
+This page lists every specification and roadmap in the repository, by phase. Counts are grouped from [`STATUS.md`](STATUS.md); `STATUS.md` is the authoritative, per-item list and is updated in every pull request.
 
 **Where it stands:** v1.4.0, the first stable release, was tagged on 2026-10-26 on the rc.11 commit after a clean 6-day soak run on the Pi (`releases/v1.4.0.md`). The work merged after it is in v1.6.0-rc.9 (2026-11-04, pre-release, `releases/v1.6.0-rc.9.md`; rc.1 couldn't be installed), which includes v1.5.0-rc.1; v1.5.0 was skipped after an unclean soak run. v1.6.0 follows a clean soak run on the Pi, as v1.4.0 did.
 
@@ -23,8 +23,8 @@ The timing chain from satellite to NTP client, with every stage observed or mark
 |---|---|---|
 | [`specs/TASK-PPS-CHAIN.md`](specs/TASK-PPS-CHAIN.md) | Backend for the GNSS → PPS → chrony chain: stages, PPS state machine, outage events | In progress (18 done, 2 planned) |
 | [`specs/CHG-PPS-HEALTH-DIAGNOSTICS.md`](specs/CHG-PPS-HEALTH-DIAGNOSTICS.md) | PPS health, failure diagnostics and their web UI | In progress (79 done, 11 scheduled, 5 planned) |
-| [`specs/PPS-OBSERVABILITY-AND-GNSS-INTEGRITY.md`](specs/PPS-OBSERVABILITY-AND-GNSS-INTEGRITY.md) | Pipeline stages, PPS-loss graphs, holdover, GNSS integrity | In progress (34 done, 3 scheduled, 10 planned) |
-| [`review/GPS-Time-Independent-Review-2026-09-27.md`](review/GPS-Time-Independent-Review-2026-09-27.md) | Independent review of the code: 32 findings | In progress (14 closed, 2 scheduled, 16 open) |
+| [`specs/PPS-OBSERVABILITY-AND-GNSS-INTEGRITY.md`](specs/PPS-OBSERVABILITY-AND-GNSS-INTEGRITY.md) | Pipeline stages, PPS-loss graphs, holdover, GNSS integrity | In progress (35 done, 3 scheduled, 9 planned) |
+| [`review/GPS-Time-Independent-Review-2026-09-27.md`](review/GPS-Time-Independent-Review-2026-09-27.md) | Independent review of the code: 32 findings | In progress (27 closed, 1 in progress, 4 open) |
 
 No release blocker left: the rc.11 soak run was clean (2026-10-26) and v1.4.0 is tagged. chrony history semantics and the honest error bound (review GPS-003, GPS-007) were fixed in #93.
 
@@ -35,11 +35,11 @@ What a timed, fixed station can measure and calculate on its own, offline.
 | Document | What it covers | Status |
 |---|---|---|
 | [`specs/SPEC-TIMING-METROLOGY.md`](specs/SPEC-TIMING-METROLOGY.md) | Allan deviation, time scales, independent references; then NTS and PTP | In progress (20 done, 9 scheduled; NTS and PTP not started) |
-| [`specs/ADDENDUM-SKY-SOLAR-SATELLITE.md`](specs/ADDENDUM-SKY-SOLAR-SATELLITE.md) | Earth shadow and satellite illumination, solar geometry, sky obstruction | In progress (15 done, 20 planned) |
-| [`roadmap/feature-registry.md`](roadmap/feature-registry.md) | The full feature inventory, sections A–J | In progress (15 done, 1 scheduled, 92 planned) |
+| [`specs/ADDENDUM-SKY-SOLAR-SATELLITE.md`](specs/ADDENDUM-SKY-SOLAR-SATELLITE.md) | Earth shadow and satellite illumination, solar geometry, sky obstruction | In progress (16 done, 19 planned) |
+| [`roadmap/feature-registry.md`](roadmap/feature-registry.md) | The full feature inventory, sections A–J | In progress (17 done, 2 in progress, 1 scheduled, 92 planned) |
 | [`hardware/zed-f9-dual-band.md`](hardware/zed-f9-dual-band.md) | A dual-band u-blox receiver profile (ZED-F9T or ZED-F9P): fewer outages, more satellites, raw data for PPP | Next (plan) |
 | [`hardware/HARDWARE-REFERENCE-NODE.md`](hardware/HARDWARE-REFERENCE-NODE.md) | A reference parts list in four tiers (timing station, precision station, RF node, sensor add-ons), so results from different owners are comparable | Draft (part numbers are examples) |
-| [`roadmap/current-scope.md`](roadmap/current-scope.md) | What the 1.4 line contains | In progress (5 done, 1 scheduled, 1 planned) |
+| [`roadmap/current-scope.md`](roadmap/current-scope.md) | What the 1.4 line contains | In progress (6 done, 1 scheduled, 10 planned) |
 
 ## Phase 3 — After v1.4.0
 
