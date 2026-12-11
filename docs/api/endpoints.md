@@ -826,3 +826,16 @@ The new web UI: the React app built into `web/dist` (`cd web && corepack pnpm ru
 - **Not positions:** `/api/survey` → `fixes` are relative offsets; `stats` are scatter magnitudes.
 - **Residual, by design:** in `hidden` mode `/api` still lists which satellites are tracked and their C/N₀. The set of satellites above the horizon at a given time still narrows the position, but only coarsely: far more than the ~11 km of `rounded` mode. The precision has not been quantified. The list is kept so that GNSS health stays visible; drop it too if that residual is unacceptable.
 - **File paths:** `/api/survey` → `persistence.path`/`previous_checkpoint` expose absolute paths on the station.
+
+## GET /api/aircraft-transits
+
+Returns a short-horizon forecast for the station's surveyed observer.
+The output includes issue time, the forecast horizon, predicted disk crossing
+candidates, the two apparent celestial positions and a bounded set of projected
+aircraft paths. Points are `[azimuth, altitude]` in degrees. A candidate includes
+time to closest approach, separation, geometric disk radius and an approximate
+angular uncertainty. The response carries no observer coordinates.
+Hidden mode returns an empty HTTP 204. Rounded mode returns an unavailable
+response with the reason “Transit forecasts need exact location mode.” Neither
+mode includes sky tracks or candidate data. See
+[aircraft crossings](../deploy/aircraft-transits.md) for observation limits.
