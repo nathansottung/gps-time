@@ -28,11 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Absolute paths in install.sh. Destinations are moved under the test root; the rest are only
 # read (and stubbed or absent), or are text written into chrony.conf, never paths opened.
-REDIRECT = ("/etc/", "/opt/gps-time-pi")
+REDIRECT = ("/etc/", "/opt/gps-time-pi", "/opt/gps-time-runtime")
 KNOWN = {"/dev/null", "/dev/tty", "/usr/sbin/nologin", "/usr/sbin/gpsd", "/run/chrony-log", "/run/chrony-dhcp",
          "/etc/chrony/chrony.conf", "/etc/systemd/system/", "/etc/polkit-1/rules.d", "/opt/gps-time-pi",
          "/etc/systemd/system/gps-time-modules.service", "/etc/polkit-1/rules.d/50-gps-time-pi.rules",
-         "/etc/chrony/sources.d", "/nonexistent"}
+         "/etc/chrony/sources.d", "/nonexistent", "/opt/gps-time-runtime"}
 ABS = re.compile(r"(?<![\w$./-])/(?:etc|opt|var|usr|run|boot|lib|sys|proc|dev|tmp|nonexistent)[\w./-]*")
 
 STUB = """#!/bin/bash
@@ -44,16 +44,21 @@ case "$(basename "$0")" in
     case "$*" in *admin_token*) exit 1 ;; esac                # no terminal: install.sh says how to make one
     exec "$REAL_PYTHON" "$@" ;;
   hostname) echo 192.0.2.10 ;;
+  stat) echo 0:755 ;;
 esac
 exit 0
 """
 # The station's venv: pip is skipped (no network), everything else runs on this interpreter.
 VENV_PY = """#!/bin/bash
-case "$*" in *"-m pip"*) exit 0 ;; esac
+case "$*" in
+  *"-m pip"*) exit 0 ;;
+  *"sysconfig.get_path"*) printf '%s\n' "$FAKE_SITE"; exit 0 ;;
+  *"-m gps_time_pi.admin_token"*|*"-m gps_time_pi.station_key"*) exit 1 ;;
+esac
 exec "$REAL_PYTHON" "$@"
 """
 STUBS = ("apt-get", "systemctl", "chronyc", "getent", "id", "useradd", "chown", "curl", "python3",
-         "runuser", "pkaction", "hostname", "modprobe", "systemd-tmpfiles")
+         "runuser", "pkaction", "hostname", "modprobe", "systemd-tmpfiles", "stat")
 
 
 def sandboxed(text, root):
@@ -116,7 +121,10 @@ class TestInstallFromBundle(unittest.TestCase):
         (cls.root / "etc" / "systemd" / "system").mkdir(parents=True)   # there on every Debian
         (cls.root / "etc" / "chrony" / "chrony.conf").write_text(
             "pool 2.debian.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\nmakestep 1 3\n", encoding="utf-8")
-        venv = cls.dest / "venv" / "bin"
+        cls.runtime = cls.root / "opt" / "gps-time-runtime"
+        site = cls.runtime / "venv" / "site-packages"
+        site.mkdir(parents=True)
+        venv = cls.runtime / "venv" / "bin"
         venv.mkdir(parents=True)
         (venv / "python").write_text(VENV_PY)
         (venv / "python").chmod(0o755)
@@ -129,7 +137,7 @@ class TestInstallFromBundle(unittest.TestCase):
         script.write_text(sandboxed((cls.bundle / "install.sh").read_text(encoding="utf-8"), cls.root.as_posix()))
         cls.log = cls.tmp / "calls.log"
         env = {k: v for k, v in os.environ.items() if not k.startswith("GTP_")}
-        env.update(PATH=f"{bin_}:{os.environ['PATH']}", STUB_LOG=str(cls.log), REAL_PYTHON=sys.executable,
+        env.update(PATH=f"{bin_}:{os.environ['PATH']}", STUB_LOG=str(cls.log), REAL_PYTHON=sys.executable, FAKE_SITE=str(site),
                    GTP_SDR_TEST_ROOT=cls.root.as_posix(), GTP_WEBSDR_TEST_ROOT=cls.root.as_posix(),
                    GTP_NODE_TEST_ROOT=cls.root.as_posix(), GTP_CLIPS_TEST_ROOT=cls.root.as_posix())
         cls.result = subprocess.run(["bash", str(script)], cwd=cls.bundle, env=env, capture_output=True, text=True,

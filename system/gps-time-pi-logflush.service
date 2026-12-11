@@ -4,4 +4,4 @@ Description=GPS Time Pi RAM-log hourly flush
 [Service]
 Type=oneshot
 # Interpreter-invoked so a missing execute bit cannot break the flush (CHG-002).
-ExecStart=/bin/bash /opt/gps-time-pi/scripts/logsync.sh flush
+ExecStart=/bin/bash /opt/gps-time-runtime/scripts/logsync.sh flush
