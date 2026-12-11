@@ -2499,3 +2499,8 @@ Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../ha
 ## GT-P092 — Coordinator event picking, correlation and grid location
 
 Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT-P092.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
