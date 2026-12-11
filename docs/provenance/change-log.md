@@ -2481,3 +2481,8 @@ grows with forecast lead time.
 
 Added selected satellite forecasts using cached orbital elements, with Sun
 and Moon disk checks and a camera-field trail. Radiosonde support is pending.
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
