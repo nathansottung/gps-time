@@ -1,6 +1,7 @@
 """Aircraft forecasts use synthetic tracks and an offline observer fixture."""
 
 import http.client
+import json
 import math
 import threading
 from http.server import ThreadingHTTPServer
@@ -55,6 +56,20 @@ class TestForecast(unittest.TestCase):
             margins = [transit.angular_uncertainty(t, 2, 1500, rate_known) for t in (0, 30, 60, 90)]
             self.assertTrue(all(a < b for a, b in zip(margins, margins[1:])))
 
+    def test_large_late_uncertainty_does_not_expand_the_candidate_search(self):
+        # The closest point occurs at 80 s, with a miss well inside the raw
+        # uncertainty but more than 0.75 degrees outside the lunar limb.
+        vector = ((-8000, 1000, 1000), (100, 0, 0), 0, True)
+        self.assertGreater(transit.angular_uncertainty(80, 0, math.sqrt(2) * 1000, True), 1.25)
+        with patch.object(transit, "project", return_value=vector):
+            for elevation, expected in ((46.5, False), (45.75, True)):
+                with self.subTest(elevation=elevation):
+                    body = lambda _: (transit.direction(elevation, 0), 0.25)
+                    candidates, _ = transit.forecast([ROW], SITE, 0, {"Moon": body}, {ROW["hex"]})
+                    self.assertEqual(bool(candidates), expected)
+                    if expected:
+                        self.assertGreater(candidates[0]["uncertainty_deg"], 0.75)
+
     def test_possible_candidate_requires_fresh_distinct_positions(self):
         history = transit.TrackHistory()
         fixture = ((-1020, 1000, 1000), (100, 0, 0), 0, True)
@@ -86,7 +101,7 @@ class TestForecast(unittest.TestCase):
             self.assertEqual(bool(rows), expected)
             self.assertEqual(bool(confirmed), expected)
 
-    def test_hidden_http_is_empty_and_rounded_forecast_uses_only_coarse_site(self):
+    def test_hidden_and_rounded_http_never_compute_forecasts(self):
         with ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as httpd:
             worker = threading.Thread(target=httpd.serve_forever)
             worker.start()
@@ -104,11 +119,29 @@ class TestForecast(unittest.TestCase):
                                 payload = response.read()
                                 if mode == "hidden":
                                     self.assertEqual(payload, b"")
-                                    predict.assert_not_called()
+                                else:
+                                    self.assertEqual(json.loads(payload), {
+                                        "available": False,
+                                        "reason": "Transit forecasts need exact location mode.",
+                                    })
+                                predict.assert_not_called()
                             finally:
                                 conn.close()
-                    self.assertEqual(predict.call_args.args[0],
-                                     {"lat": 38.9, "lon": -77.1, "alt_hae": 60})
+                    exact = {"location_display": "exact", "site": SITE}
+                    rounded = dict(exact, location_display="rounded")
+                    with patch.object(server.config, "load", side_effect=[exact, rounded]):
+                        conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port, timeout=3)
+                        try:
+                            conn.request("GET", "/api/aircraft-transits")
+                            response = conn.getresponse()
+                            self.assertEqual(response.status, 200)
+                            self.assertEqual(json.loads(response.read()), {
+                                "available": False,
+                                "reason": "Transit forecasts need exact location mode.",
+                            })
+                            predict.assert_called_once()
+                        finally:
+                            conn.close()
             finally:
                 httpd.shutdown()
                 worker.join()

@@ -2491,3 +2491,8 @@ local civil greyline indicator and privacy-aware Maidenhead locator.
 
 Added a local weather observation example and moved the HackerGadgets and
 ZED-F9 receiver snippet settings into declarative receiver manifests.
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
