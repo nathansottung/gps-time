@@ -31,3 +31,9 @@
 | GT-P093 | `gt-p093-data-packs` | Offline versioned reference-pack installer library | Fixture-tested integrity and install; dataset and consumers pending | [GT-P093](handoff/GT-P093.md) |
 | GT-P094 | `gt-p094-clock-fit` | Offline weighted clock offset fit | Synthetic fixture passes; RF node and live coordination pending | [GT-P094](handoff/GT-P094.md) |
 | GT-P095 | `gt-p095-mlat-fixtures` | Offline two-node residuals and three-node fixed-altitude solve | Synthetic fixture passes; reference catalog and trust modules pending | [GT-P095](handoff/GT-P095.md) |
+| GT-P102 | `gt-p102-thunder-range` | Modeled acoustic thunder range from paired timestamps | Synthetic fixture passes; weather and VLF acquisition pending | [GT-P102](handoff/GT-P102.md) |
+| GT-P105 | `gt-p105-desktop-tray` | Optional desktop tray launcher and plan | URL tests pass; native desktop testing pending | [GT-P105](handoff/GT-P105.md) |
+| GT-P100 | `gt-p105-desktop-tray` | NTS server | Owner hold pending confirmation | [GT-P100](handoff/GT-P100.md) |
+| GT-P101 | `gt-p105-desktop-tray` | PTP via linuxptp | Owner hold and hardware selection pending | [GT-P101](handoff/GT-P101.md) |
+| GT-P103 | `gt-p105-desktop-tray` | Additional metrology sensors | Input priorities and samples pending | [GT-P103](handoff/GT-P103.md) |
+| GT-P104 | `gt-p105-desktop-tray` | Network partner adapters | Partner selection and interface terms pending | [GT-P104](handoff/GT-P104.md) |
