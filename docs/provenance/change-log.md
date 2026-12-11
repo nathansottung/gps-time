@@ -2511,3 +2511,8 @@ Synthetic fixture passes; RF node and live coordination pending. See [handoff](.
 ## GT-P095 — Offline two-node residuals and three-node fixed-altitude solve
 
 Synthetic fixture passes; reference catalog and trust modules pending. See [handoff](../handoff/GT-P095.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
