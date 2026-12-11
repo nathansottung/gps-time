@@ -2535,3 +2535,8 @@ Input priorities and samples pending. See [handoff](../handoff/GT-P103.md).
 ## GT-P104 — Network partner adapters
 
 Partner selection and interface terms pending. See [handoff](../handoff/GT-P104.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
