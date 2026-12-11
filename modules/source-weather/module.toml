@@ -1,0 +1,33 @@
+name = "source-weather"
+version = "0.1.0"
+types = ["source"]
+maturity = "experimental"
+interface = "1.0"
+summary = "Observe temperature, humidity and pressure from a local weather snapshot"
+
+[entry]
+source = "source_weather.reader:WeatherSource"
+
+[hardware]
+required = "A weather sensor adapter writing a local JSON snapshot"
+
+[timing]
+needed = "s"
+if_worse = "Keep the reported measurement time and label the station timing separately."
+
+[permissions]
+network = false
+devices = []
+storage = "none"
+
+[config]
+snapshot_path = { type = "path", default = "/run/gps-time-weather/weather.json" }
+interval_s = { type = "float", default = 15.0 }
+
+[emits]
+streams = ["temperature_c", "humidity_pct", "pressure_hpa"]
+events = []
+
+[licence]
+code = "MIT"
+bundled_data = "Synthetic fixture"

@@ -2429,3 +2429,114 @@ Pinned direct and transitive station wheels by version and SHA-256.
 The FlightAware and Web SDR installers now require a sole pinned
 primary signing key. Ephemeris verification and other review items
 remain open in the handoff. Not verified on hardware.
+
+## 2026-12-10 — GT-P033 missed-pulse report
+
+Added an offline report of counter increases and overlapping station
+observations. The report keeps resets and unattributed intervals separate.
+Not verified on hardware.
+
+## 2026-12-10 — GT-P040 documentation site build
+
+Added a strict MkDocs Material build and a guarded manual Pages workflow.
+The station runtime has no dependency on the site. Publication remains
+pending.
+
+## 2026-12-10 — GT-P041 verified bootstrap
+
+Added a checksum-verified release bootstrap with a dry run, hardware
+profile selection, and CI fixtures. Documented the core-only Pi image plan.
+No installation or image deployment was run.
+
+## 2026-12-10 — GT-P042 release signing decision
+
+Recorded the owner decision between minisign and cosign keyless signing.
+
+## 2026-12-10 — GT-P043 station web shell
+
+Split route modules, added a full-screen clock, and made the static
+application shell available offline on secure origins. Station data stays
+live only. Not verified on hardware.
+
+## 2026-12-10 — GT-P050 PPS state history
+
+Added outage rollups and bounded seven-day PPS state observations to
+the diagnostics page. The availability denominator excludes gaps.
+No extra disk writes were added to the PPS poller. Not verified on hardware.
+
+## 2026-12-10 — GT-P080 aircraft crossings
+
+Added short-horizon aircraft crossing candidates from local readsb data and
+the station ephemeris, an observer-relative all-sky view, and a solar viewing
+acknowledgment. Forecasts are disabled in hidden and rounded location modes.
+Not verified on hardware.
+
+## 2026-12-10 — GT-P080 track quality and privacy
+
+Added an empty hidden-mode response, rounded observer forecasts, independent
+position confirmation, and track maneuver limits. The uncertainty envelope
+grows with forecast lead time.
+
+## 2026-12-10 — GT-P081 satellite and camera-field forecasts
+
+Added selected satellite forecasts using cached orbital elements, with Sun
+and Moon disk checks and a camera-field trail. Radiosonde support is pending.
+
+## 2026-12-10 — GT-P082 offline solar extras
+
+Added modeled solar time, geometry, irradiance, energy and seasons, plus a
+local civil greyline indicator and privacy-aware Maidenhead locator.
+
+## 2026-12-10 — GT-P090 weather module and receiver profiles
+
+Added a local weather observation example and moved the HackerGadgets and
+ZED-F9 receiver snippet settings into declarative receiver manifests.
+
+## GT-P091 — Bounded UTC look-back buffer
+
+Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../handoff/GT-P091.md).
+
+## GT-P092 — Coordinator event picking, correlation and grid location
+
+Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT-P092.md).
+
+## GT-P093 — Offline versioned reference-pack installer library
+
+Fixture-tested integrity and install; dataset and consumers pending. See [handoff](../handoff/GT-P093.md).
+
+## GT-P094 — Offline weighted clock offset fit
+
+Synthetic fixture passes; RF node and live coordination pending. See [handoff](../handoff/GT-P094.md).
+
+## GT-P095 — Offline two-node residuals and three-node fixed-altitude solve
+
+Synthetic fixture passes; reference catalog and trust modules pending. See [handoff](../handoff/GT-P095.md).
+
+## GT-P102 — Modeled acoustic thunder range from paired timestamps
+
+Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../handoff/GT-P102.md).
+
+## GT-P105 — Optional desktop tray launcher and plan
+
+URL tests pass; native desktop testing pending. See [handoff](../handoff/GT-P105.md).
+
+## GT-P100 — NTS server
+
+Owner hold pending confirmation. See [handoff](../handoff/GT-P100.md).
+
+## GT-P101 — PTP via linuxptp
+
+Owner hold and hardware selection pending. See [handoff](../handoff/GT-P101.md).
+
+## GT-P103 — Additional metrology sensors
+
+Input priorities and samples pending. See [handoff](../handoff/GT-P103.md).
+
+## GT-P104 — Network partner adapters
+
+Partner selection and interface terms pending. See [handoff](../handoff/GT-P104.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
