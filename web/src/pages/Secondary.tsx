@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Card, CardHeader, CardBody, MetricRow, StatusBadge, MaturityBadge, ELI5, ProvenanceTag, Tabs, Toggle } from '../components/ui';
-import { RateChart, SolarCurve } from '../components/charts';
+import { RateChart } from '../components/charts';
 import { ShadowPanel, SatellitesPanel } from '../components/shadow';
 import { fmtCount, fmtPerMin, fmtShare, requestSeries, serviceLabel, serviceVariant } from '../lib/ntpservice';
 import { Planned, ApiErrorNote } from '../components/planned';
@@ -20,6 +20,8 @@ import { ModuleReadiness, ModuleSettings, SdrReceivers } from '../components/sdr
 import { CapabilityCard } from '../components/skymap';
 import { FeedersCard } from '../components/feeders';
 import { AircraftMapCards } from '../components/aircraftmap';
+import { SatelliteTransitCard } from '../components/satellite-transits';
+import { AircraftTransitCard } from '../components/aircraft-transits';
 import { SunDays, MoonPhaseIcon } from './Overview';
 import { DateNav, DayBarCard, NightCard } from '../components/almanac';
 import { timeOnDay, todayIn } from '../lib/almanac';
@@ -32,7 +34,6 @@ const TZ = browserTimeZone();
 
 // ─── Sun & Astronomy ──────────────────────────────────────────────────────────
 export function SunAstronomy() {
-  const [safetyAck, setSafetyAck] = useState(false);
   const [tab, setTab] = useState('Sun & Moon');
   const { api, core } = useStation();
   // Date navigation (parity 8): any date the ephemeris covers; times in the browser's zone.
@@ -53,9 +54,11 @@ export function SunAstronomy() {
   const moon = a && a.moon.available ? a.moon as LunarDay : null;
   const unavailable = alm.data && !alm.data.available ? alm.data.reason : null;
 
-  const irradData = Array.from({ length: 24 }, (_, h) => ({
-    h, w: Math.round(Math.max(0, 850 * Math.sin(Math.PI * (h - 6) / 13)) * (h>=6&&h<=19?1:0)),
-  }));
+  const solar = a?.solar_extras;
+  const solarClock = (value: number) => {
+    const minute = Math.round(value) % 1440;
+    return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+  };
 
   return (
     <div className="space-y-4 page-enter">
@@ -120,49 +123,30 @@ export function SunAstronomy() {
         <NightCard almanac={a} day={date} tz={TZ} />
       </div>
 
-      <Planned title="Solar Position & Solar-Equivalent Time" needs="solar position and equation-of-time in the almanac API">
-      <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-4">
+      {solar && <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-4">
         <Card>
-          <CardHeader title="Solar Position (Now)" badge={<ProvenanceTag type="calculated" />} />
+          <CardHeader title="Solar position" badge={<ProvenanceTag type="modeled" />} />
           <CardBody>
-            <MetricRow label="Elevation" value="38.4°" />
-            <MetricRow label="Azimuth" value="187.2°" />
-            <MetricRow label="Apparent solar time" value="12:33:14" />
-            <MetricRow label="Equation of time" value="−9.8 min" provenance="calculated" />
-            <MetricRow label="Solar declination" value="+0.5°" provenance="calculated" />
-            <ELI5 text="The equation of time is the difference between apparent solar time and mean solar time — how far ahead or behind the Sun runs compared to a regular clock." />
+            <MetricRow label="Elevation / azimuth" value={`${solar.altitude_deg}° / ${solar.azimuth_deg}°`} />
+            <MetricRow label="Apparent / mean solar time" value={`${solarClock(solar.apparent_minutes)} / ${solarClock(solar.mean_minutes)}`} />
+            <MetricRow label="Equation of time" value={`${solar.equation_minutes} min`} />
+            <MetricRow label="Solar declination" value={`${solar.declination_deg}°`} />
+            <MetricRow label="Civil twilight greyline" value={solar.civil_greyline ? 'At station' : 'Away from station'} />
+            <MetricRow label="Maidenhead locator" value={solar.maidenhead} />
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title="Solar-Equivalent Time Calculator" badge={<ProvenanceTag type="calculated" />} />
+          <CardHeader title="Clear-sky solar energy" badge={<ProvenanceTag type="modeled" />} />
           <CardBody>
-            <div className="text-[11px] mb-3" style={{ color:'var(--t2)' }}>
-              Find what civil time on a different date corresponds to the same point in the solar day as a given time today.
-            </div>
-            <div className="p-3 rounded-[2px]" style={{ background:'rgba(255,255,255,0.018)', border:'1px solid var(--border-dim)' }}>
-              <div className="text-[10px] mb-1" style={{ color:'var(--t3)' }}>Equivalent civil time on target date (same solar phase)</div>
-              <div className="mono tabular text-base" style={{ color:'var(--t1)' }}>08:14:33</div>
-            </div>
+            <MetricRow label="At selected time" value={`${solar.clear_sky_w_m2} W/m²`} />
+            <MetricRow label="Selected day" value={`${solar.clear_sky_kwh_m2_day} kWh/m²`} />
+            <p className="text-xs">Horizontal surface under clear skies.</p>
+            {solar.seasons.map(season => <MetricRow key={season.name} label={season.name} value={season.utc} />)}
           </CardBody>
         </Card>
-      </div>
-      </Planned>
+      </div>}
 
       <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-4">
-        <Planned title="Solar Irradiance (Modeled)" needs="a clear-sky irradiance model in the almanac">
-        <Card>
-          <CardHeader title="Solar Irradiance (Modeled)" badge={<ProvenanceTag type="modeled" />} />
-          <CardBody>
-            <div className="flex items-baseline gap-4 mb-3">
-              <SciValueInline value="612" unit="W/m²" sub="current" />
-              <SciValueInline value="5.4" unit="kWh/m²/day" sub="est. today" />
-            </div>
-            <SolarCurve data={irradData} />
-            <div className="text-[10px] mt-1" style={{ color:'var(--t3)' }}>Clear-sky model only — cloud cover not included.</div>
-          </CardBody>
-        </Card>
-        </Planned>
-
         <Card>
           <CardHeader title="Moon" badge={<ProvenanceTag type="predicted" />} />
           <CardBody>
@@ -193,52 +177,14 @@ export function SunAstronomy() {
             </div>
           </CardBody>
         </Card>
-        <Planned title="Transit & Alignment Predictions" needs="satellite pass and transit predictions">
-        <Card>
-          <CardHeader title="Transit & Alignment Predictions" badge={<MaturityBadge level="experimental" />} />
-          <CardBody>
-            <div className="space-y-2">
-              {[
-                { event:'ISS transit (Sun)', time:'16:32:41', dur:'0.8s', note:'Requires safe solar equipment' },
-                { event:'ISS transit (Moon)', time:'Tomorrow 02:14', dur:'1.2s', note:'Naked-eye feasible' },
-              ].map(e => (
-                <div key={e.event} className="p-2 rounded-[2px] text-[11px]" style={{ background:'var(--bg)', border:'1px solid var(--border)' }}>
-                  <div className="flex justify-between"><span style={{ color:'var(--t2)' }}>{e.event}</span><span className="mono" style={{ color:'var(--live)' }}>{e.time}</span></div>
-                  <div className="text-[10px]" style={{ color:'var(--t3)' }}>Duration: {e.dur} · {e.note}</div>
-                </div>
-              ))}
-            </div>
-            {!safetyAck ? (
-              <div className="mt-3 p-2 rounded-[2px]" style={{ background:'var(--warn-bg)', border:'1px solid var(--warn-border)', color:'var(--warn-text)' }}>
-                <div className="text-[10px] mb-2">Solar transit predictions are disabled until you acknowledge safe observing requirements.</div>
-                <button onClick={() => setSafetyAck(true)}
-                  className="px-3 py-1 text-[10px] mono rounded-[2px]" style={{ border:'1px solid var(--warn-border)', color:'var(--warn-text)' }}>
-                  I understand the hazard and am responsible for safe equipment
-                </button>
-              </div>
-            ) : (
-              <div className="mt-2 text-[10px]" style={{ color:'var(--good-text)' }}>Solar transit predictions enabled. You are responsible for safe equipment.</div>
-            )}
-          </CardBody>
-        </Card>
-        </Planned>
+        <SatelliteTransitCard />
       </div>
       </>}
     </div>
   );
 }
 
-function SciValueInline({ value, unit, sub }: { value: string; unit: string; sub: string }) {
-  return (
-    <div>
-      <div className="flex items-baseline gap-1">
-        <span className="mono text-xl" style={{ color:'var(--warn-text)' }}>{value}</span>
-        <span className="text-[11px]" style={{ color:'var(--t3)' }}>{unit}</span>
-      </div>
-      <div className="text-[10px]" style={{ color:'var(--t3)' }}>{sub}</div>
-    </div>
-  );
-}
+
 
 // ─── Network & Devices ────────────────────────────────────────────────────────
 export function Network() {
@@ -398,6 +344,7 @@ export function Aviation() {
       </div>
 
       <AircraftMapCards />
+      <AircraftTransitCard />
     </div>
   );
 }
