@@ -31,7 +31,8 @@ EXCLUDE_NAMES = {"config.json", "config.json.prev", "admin-token.sha256", "timin
 # runs install.sh from an extracted bundle, so a missing entry fails CI, not a deploy (v1.6.0-rc.1
 # shipped without modules/ and install.sh stopped at `cp -r modules`).
 PI_TOP = ["gps_time_pi", "schemas", "scripts", "system", "modules", "examples", "install.sh", "requirements.txt",
-          "gps-time-pi.service", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "third_party", "SECURITY.md"]
+          "gps-time-pi.service", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "third_party", "SECURITY.md",
+          "tools/generate_config.py"]
 
 
 EXECUTABLE_SUFFIXES = {".sh"}

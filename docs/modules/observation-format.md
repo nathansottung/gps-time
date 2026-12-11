@@ -1,6 +1,6 @@
 # Observation files
 
-One file format for any timed measurement: SigMF (a binary data file plus a JSON metadata file) with a `gpstime:` extension. Spec: [`../specs/SPEC-OBSERVATION-FORMAT-AND-TASKING.md`](../specs/SPEC-OBSERVATION-FORMAT-AND-TASKING.md), Part 1. Code: [`gps_time_pi/obsformat.py`](../../gps_time_pi/obsformat.py) (standard library only). Schema of the global object: [`schemas/sigmf-gpstime.v1.json`](../../schemas/sigmf-gpstime.v1.json).
+One file format for any timed measurement: SigMF (a binary data file plus a JSON metadata file) with a `gpstime:` extension. Spec: [`../specs/SPEC-OBSERVATION-FORMAT-AND-TASKING.md`](../specs/SPEC-OBSERVATION-FORMAT-AND-TASKING.md), Part 1. Code: [`gps_time_pi/obsformat.py`](https://github.com/nathansottung/gps-time/blob/main/gps_time_pi/obsformat.py) (standard library only). Schema of the global object: [`schemas/sigmf-gpstime.v1.json`](https://github.com/nathansottung/gps-time/blob/main/schemas/sigmf-gpstime.v1.json).
 
 ## Files
 
@@ -106,7 +106,7 @@ python -m gps_time_pi.station_key verify <base> --trust ed25519:...
 
 ## Converting to WAV and miniSEED
 
-Converters, not replacements: the observation file stays the record. Code: [`gps_time_pi/convert.py`](../../gps_time_pi/convert.py).
+Converters, not replacements: the observation file stays the record. Code: [`gps_time_pi/convert.py`](https://github.com/nathansottung/gps-time/blob/main/gps_time_pi/convert.py).
 
 ```bash
 python -m gps_time_pi.convert wav <base> <out_base> [--sign]

@@ -203,7 +203,7 @@ class TestPackaging(unittest.TestCase):
             self.assertNotIn("gps_time_coordinator", f.read_text(encoding="utf-8"), f.name)
 
     def test_same_cryptography_pin_as_the_station(self):
-        pin = lambda p: next(l for l in p.read_text(encoding="utf-8").splitlines() if l.startswith("cryptography=="))
+        pin = lambda p: next(l.split()[0] for l in p.read_text(encoding="utf-8").splitlines() if l.startswith("cryptography=="))
         self.assertEqual(pin(ROOT / "coordinator" / "requirements.txt"), pin(ROOT / "requirements.txt"))
 
     def test_compose_runs_unprivileged(self):
