@@ -2500,6 +2500,42 @@ Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../ha
 
 Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT-P092.md).
 
+## GT-P093 — Offline versioned reference-pack installer library
+
+Fixture-tested integrity and install; dataset and consumers pending. See [handoff](../handoff/GT-P093.md).
+
+## GT-P094 — Offline weighted clock offset fit
+
+Synthetic fixture passes; RF node and live coordination pending. See [handoff](../handoff/GT-P094.md).
+
+## GT-P095 — Offline two-node residuals and three-node fixed-altitude solve
+
+Synthetic fixture passes; reference catalog and trust modules pending. See [handoff](../handoff/GT-P095.md).
+
+## GT-P102 — Modeled acoustic thunder range from paired timestamps
+
+Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../handoff/GT-P102.md).
+
+## GT-P105 — Optional desktop tray launcher and plan
+
+URL tests pass; native desktop testing pending. See [handoff](../handoff/GT-P105.md).
+
+## GT-P100 — NTS server
+
+Owner hold pending confirmation. See [handoff](../handoff/GT-P100.md).
+
+## GT-P101 — PTP via linuxptp
+
+Owner hold and hardware selection pending. See [handoff](../handoff/GT-P101.md).
+
+## GT-P103 — Additional metrology sensors
+
+Input priorities and samples pending. See [handoff](../handoff/GT-P103.md).
+
+## GT-P104 — Network partner adapters
+
+Partner selection and interface terms pending. See [handoff](../handoff/GT-P104.md).
+
 ## GT-P080 review fixes
 
 Aircraft forecasts require exact location mode. The candidate search extends
