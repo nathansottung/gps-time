@@ -148,7 +148,8 @@ if [ "$PIAWARE" = 1 ]; then
     [ "$ok" = 1 ] && [ "$(sha256sum "$TMP/repo.deb" | awk '{print $1}')" = "$SUM" ] || ok=0
     [ "$ok" = 1 ] && dpkg-deb -x "$TMP/repo.deb" "$TMP/x" || ok=0
     RING="$TMP/x/usr/share/keyrings/flightaware-archive-keyring.gpg"
-    [ "$ok" = 1 ] && gpg --show-keys --with-colons "$RING" 2>/dev/null | awk -F: '$1 == "fpr" {print $10}' | grep -qx "$FA_KEY_FPR" || ok=0
+    . "$(dirname "$0")/apt-signing-key.sh"
+    [ "$ok" = 1 ] && [ "$(apt_primary_fingerprint "$RING")" = "$FA_KEY_FPR" ] || ok=0
     if [ "$ok" = 1 ]; then
       install -d -m 0755 "$(dirname "$KEYRING")" "$(dirname "$SOURCES")"
       install -m 0644 "$RING" "$KEYRING"

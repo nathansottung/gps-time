@@ -104,6 +104,17 @@ class TestSkyaware978(MapBase):
         self.assertEqual(h["Content-Security-Policy"], security.CSP_STRICT)
 
 
+class TestDecoderWithoutData(MapBase):
+    def test_tar1090_can_poll_before_the_decoder_has_written_data(self):
+        for name in ("aircraft.json", "history_0.json"):
+            (self.data / name).unlink()
+            status, headers, body = self.get(f"/tar1090/data/{name}")
+            self.assertEqual(status, 200)
+            self.assertEqual(headers["X-GPS-Time-Decoder"], "no-data")
+            self.assertEqual(json.loads(body)["aircraft"], [])
+        self.assertEqual(self.get("/tar1090/data/unknown.json")[0], 404)
+
+
 class TestHead(MapBase):
     def test_head_answers_like_get_without_a_body(self):
         for path in ("/tar1090/", "/tar1090/script.js", "/skyaware978/", "/api/aircraft-map", "/nope"):

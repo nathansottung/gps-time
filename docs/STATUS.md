@@ -9,6 +9,33 @@ Every spec item, roadmap feature and independent-review finding, with its status
 
 Last updated: 2026-11-04 (fix/readsb-rtlsdr-rc9, #179): readsb built from wiedehopf's source with RTL-SDR support and checked before it's enabled, SoapySDR's RTL-SDR driver checked for dump978-fa, the 978 MHz map card on Aviation, and v1.6.0-rc.9 tagged; the formal soak still waits for the antenna move; the next-5 list is unchanged.
 
+The station UI favicon fix is tracked in the [run log](RUNLOG.md).
+The [implementation plan](IMPLEMENTATION_PLAN.md) orders upcoming work. See the [run log](RUNLOG.md) for branch progress. The pre-public re-check is recorded in [#183](https://github.com/nathansottung/gps-time/pull/183).
+
+Release signing is waiting on the [GT-P042 tool choice](handoff/GT-P042.md).
+
+- GT-P091 — Bounded UTC look-back buffer. Fixture-tested buffer; capture policy and dashboard pending. [GT-P091](handoff/GT-P091.md) [#203](https://github.com/nathansottung/gps-time/pull/203)
+
+- GT-P092 — Coordinator event picking, correlation and grid location. Synthetic fixture passes; field calibration pending. [GT-P092](handoff/GT-P092.md) [#204](https://github.com/nathansottung/gps-time/pull/204)
+
+- GT-P093 — Offline versioned reference-pack installer library. Fixture-tested integrity and install; dataset and consumers pending. [GT-P093](handoff/GT-P093.md) [#205](https://github.com/nathansottung/gps-time/pull/205)
+
+- GT-P094 — Offline weighted clock offset fit. Synthetic fixture passes; RF node and live coordination pending. [GT-P094](handoff/GT-P094.md) [#206](https://github.com/nathansottung/gps-time/pull/206)
+
+- GT-P095 — Offline two-node residuals and three-node fixed-altitude solve. Synthetic fixture passes; reference catalog and trust modules pending. [GT-P095](handoff/GT-P095.md) [#207](https://github.com/nathansottung/gps-time/pull/207)
+
+- GT-P102 — Modeled acoustic thunder range from paired timestamps. Synthetic fixture passes; weather and VLF acquisition pending. [GT-P102](handoff/GT-P102.md) [#208](https://github.com/nathansottung/gps-time/pull/208)
+
+- GT-P105 — Optional desktop tray launcher and plan. URL tests pass; native desktop testing pending. [GT-P105](handoff/GT-P105.md) [#209](https://github.com/nathansottung/gps-time/pull/209)
+
+- GT-P100 — NTS server. Owner hold pending confirmation. [GT-P100](handoff/GT-P100.md)
+
+- GT-P101 — PTP via linuxptp. Owner hold and hardware selection pending. [GT-P101](handoff/GT-P101.md)
+
+- GT-P103 — Additional metrology sensors. Input priorities and samples pending. [GT-P103](handoff/GT-P103.md)
+
+- GT-P104 — Network partner adapters. Partner selection and interface terms pending. [GT-P104](handoff/GT-P104.md)
+
 ## Next 5 tasks, in order
 
 Re-ordered 2026-10-26 (#124): item 1, the rc.11 soak run, is done (clean; v1.4.0 tagged), leaving five items. Earlier, 2026-10-21 (#114): the trained oscillator profile came in as item 6 (owner). Earlier the same day (#110): the module architecture spec came in as item 5, joined by the observation format (#111). Earlier, 2026-10-21 (#99): legacy removal step 7 was done (with 8 and 9), leaving four items. Earlier, 2026-10-19 (#98): the two done items (chrony history semantics, #93; bounded tracking log, #72) left the list, and the dual-band receiver profile came in as next (owner).
@@ -123,7 +150,7 @@ Owner, 2026-10-19: queue the remaining parity items so the legacy pages can be r
 
 Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.md`, `roadmap/ROADMAP-SDR-RF-OBSERVATORY.md` (scoping), `roadmap/ROADMAP-WEB-UPDATES.md` (FUTURE, low priority; not before the station has run stably on v1.4.0), `roadmap/ROADMAP-OSCILLATOR-AND-MISC.md` (§1 oscillator profile: done, rows OSC; §4 script done; the rest FUTURE), `roadmap/ROADMAP-GEOPHYSICS-DISTRIBUTED-SCIENCE.md` (FUTURE, research; after v1.4.0 and the oscillator profile), `roadmap/ROADMAP-SENSOR-FUSION.md` (FUTURE; extends the geophysics roadmap), `specs/SPEC-COORDINATOR.md` (PLANNED; required before any multi-station feature), `specs/SPEC-RF-TASKING-AND-FM-TDOA-TRIAL.md` (OPTION, planned; extends the RF node spec), `specs/SPEC-RF-REFERENCE-SIGNALS-AND-TRUST.md` (OPTION, planned; extends the RF tasking spec), `specs/SPEC-SDR-PPS-MARKER.md` (RESEARCH; step 1 done, rows PPSM), `hardware/HARDWARE-REFERENCE-NODE.md` (DRAFT parts list). All of them, by phase, for outside readers: `ROADMAP.md`.
 
-**Totals:** 553 rows: 334 done, 2 in progress, 33 next, 184 planned.
+**Totals:** 614 rows: 380 done, 18 in progress, 33 next, 183 planned.
 
 ## Status table
 
@@ -464,21 +491,39 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Review | GPS-015 | Privacy hidden leaks via sidereal/almanac | done | plus satellite az/el. Decision 2026-10-02: hidden mode keeps satellite IDs, constellation, C/N₀ and used flags (GNSS health stays visible); see Decisions | [#12](https://github.com/nathansottung/gps-time/pull/12) [#13](https://github.com/nathansottung/gps-time/pull/13) |
 | Review | GPS-016 | Unescaped innerHTML in legacy view | done | closed by removing the legacy view | [#99](https://github.com/nathansottung/gps-time/pull/99) |
 | Review | GPS-017 | No Host/Origin check | done | Host allowlist, Origin check, JSON-only; not yet verified on a Pi | [#24](https://github.com/nathansottung/gps-time/pull/24) |
-| Review | GPS-018 | Per-request fan-out; no limits | planned | partial |  |
+| Review | GPS-018 | Per-request fan-out; no limits | in progress | GT-P031 caps connections and almanac work. Pi load comparison pending. |  |
 | Review | GPS-019 | Demo not isolated from admin | done | demo admin simulated; SAMPLE DATA banner on legacy pages; not yet verified on a Pi | [#12](https://github.com/nathansottung/gps-time/pull/12) [#24](https://github.com/nathansottung/gps-time/pull/24) |
 | Review | GPS-020 | Installer unpinned pip / TOFU ephemeris | planned | partial: skyfield pinned in requirements.txt and installed into a venv (`apt-get update` added); preflight for root, chrony and the service groups. Still open: hashed requirements, ephemeris trust-on-first-use, staged install | [#17](https://github.com/nathansottung/gps-time/pull/17) [#25](https://github.com/nathansottung/gps-time/pull/25) [#36](https://github.com/nathansottung/gps-time/pull/36) |
 | Review | GPS-021 | Deploy scripts ignore failures | done | exit codes checked; upload SHA-256 verified on the Pi. First run against a Pi (2026-10-04) found the `-t` argument joined to user@host in `deploy-to-pi.ps1`; fixed, with an exact-argv test | [#30](https://github.com/nathansottung/gps-time/pull/30) [#40](https://github.com/nathansottung/gps-time/pull/40) |
 | Review | GPS-022 | Bundle builder sweeps secrets | done | archives only git-tracked files; station state and secrets refused even without git; tests | [#100](https://github.com/nathansottung/gps-time/pull/100) |
 | Review | GPS-023 | Third-party provenance/licenses | done | sources verified against OpenNGC and d3-celestial; files rebuilt by `tools/build_sky_data.py`; each keeps its license with attribution | [#100](https://github.com/nathansottung/gps-time/pull/100) [#101](https://github.com/nathansottung/gps-time/pull/101) |
 | Review | GPS-024 | Precise coordinates in docs | done |  |  |
-| Review | GPS-025 | Doc contradictions/staleness | planned | partial: the named stale items fixed; the maturity vocabulary mismatch remains | [#100](https://github.com/nathansottung/gps-time/pull/100) |
+| Review | GPS-025 | Doc contradictions/staleness | done | GT-P002 reconciles the maturity vocabulary and roadmap counts | [#100](https://github.com/nathansottung/gps-time/pull/100) |
 | Review | GPS-026 | Extension docs overclaim accuracy | done | the five overclaims rephrased as subject to characterization, pointing to `sdr/timing-model.md` | [#100](https://github.com/nathansottung/gps-time/pull/100) |
 | Review | GPS-027 | Quantity/unit labels | done | the remaining labels were in the legacy `dashboard.js`, now removed | [#99](https://github.com/nathansottung/gps-time/pull/99) |
 | Review | GPS-028 | Browser clock estimators biased | planned | partial: /app min-RTT | [#10](https://github.com/nathansottung/gps-time/pull/10) |
 | Review | GPS-029 | Dashboard config hardening | done | closed by removing the saved-layout model (`/api/dashboard*`, `dashboard.py`) | [#99](https://github.com/nathansottung/gps-time/pull/99) |
 | Review | GPS-030 | Global object target; non-portable strftime | done | strftime fixed in #12; the sky target is per request and the global is removed in #88 | [#12](https://github.com/nathansottung/gps-time/pull/12) [#88](https://github.com/nathansottung/gps-time/pull/88) [#43](https://github.com/nathansottung/gps-time/pull/43) |
 | Review | GPS-031 | No automated tests | done |  | [#1](https://github.com/nathansottung/gps-time/pull/1) |
-| Review | GPS-032 | Generator assumes Pi 4 | planned |  |  |
+| Repo | GT-P010 | Verify aircraft decoder readiness after installer service changes | in progress | Local fixture coverage. The reported rc.9 SIGTERM remains unconfirmed. Not verified on hardware. | |
+| Repo | GT-P011 | Verify the PiAware UAT path | in progress | The PiAware path is documented from upstream and tested locally. Remaining feeder support and hardware verification are open. | |
+| Hardware | GT-P020 | Profile-specific PPS pin configuration | done | GTP_PPS_GPIO and CLI overrides are covered by generator fixtures. Not verified on hardware. | |
+| Hardware | GT-P022 | HackerGadgets AIO profile and preflight | done | Generated snippets and sysfs fixtures checked. Not verified on hardware. | |
+| Hardware | GT-P023 | Low-baud GPS and RTC acquisition | in progress | The collector now waits within its existing poll budget for slow gpsd messages. RTC boot labeling remains open. Not verified on hardware. | |
+| Hardware | GT-P024 | Document and test Pi 4 to Pi 5 station migration | done | Encrypted fixture export, dry run and import with board-specific oscillator history. Not verified on hardware. | [#187](https://github.com/nathansottung/gps-time/pull/187) |
+| Review | GT-P030 | Separate privileged code from web-writable state | in progress | Privileged code and venv use a root-owned runtime. The supervisor validates station state before use. Not verified on hardware. | [#190](https://github.com/nathansottung/gps-time/pull/190) |
+| Review | GT-P031 | HTTP request load limits | in progress | Connection and almanac limits, unit caps and an idle/loaded monitor implemented. Not verified on hardware. | [#189](https://github.com/nathansottung/gps-time/pull/189) |
+| Review | GT-P032 | Dependency integrity and low-priority review items | in progress | Pinned wheels and sole-primary APT key verification. Ephemeris and module OS-user decisions pending. | [#191](https://github.com/nathansottung/gps-time/pull/191) |
+| Hardware | GT-P033 | Report missed PPS counter increases alongside station activity | done | Synthetic timestamps exercised. Historical 176-pulse capture pending. | [#192](https://github.com/nathansottung/gps-time/pull/192) |
+| Repo | GT-P040 | Build the documentation site in CI | in progress | MkDocs Material build verified locally. Owner Pages setup and publication pending. | [#193](https://github.com/nathansottung/gps-time/pull/193) |
+| Repo | GT-P041 | Verify release bootstrap before station installation | in progress | Offline bootstrap dry run covered. Image build stage and clean-image validation pending. | [#194](https://github.com/nathansottung/gps-time/pull/194) |
+| Web UI | GT-P043 | Split route bundles and add a full-screen clock and offline shell | in progress | Browser-only validation. Secure origin required for offline installation. | [#196](https://github.com/nathansottung/gps-time/pull/196) |
+| Web UI | GT-P050 | PPS history rollups and six-state timeline | in progress | Fixture-tested observed-history windows; Pi validation pending. | |
+| Feature F (aviation) | GT-P080 | Aircraft crossing forecasts and all-sky tracks | in progress | Fixture-tested 1090 MHz predictions in exact mode, capped candidate search, fresh track pairs and maneuver rejection. Pi validation pending. | [#199](https://github.com/nathansottung/gps-time/pull/199) |
+| Feature F (aviation) | GT-P081 | Satellite disk and camera-field forecasts | in progress | Fixture-tested; radiosonde decoder and Pi validation pending. | |
+| ADD | GT-P082 | Offline solar geometry, time, energy and seasons | in progress | Reference fixtures pass; WMM and global greyline overlay pending. | |
+| EXT | GT-P090 | Weather source and declarative receiver modules | in progress | Fixture-tested weather snapshots and generator profiles; hardware pending. | |
+| Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |
 | Repo |  | Workflow actions pinned to commit SHAs; CI guard | done |  | [#18](https://github.com/nathansottung/gps-time/pull/18) |
 | Repo |  | Tag v1.4.0-rc.1 with release notes (rollback target) | done | pre-release; tag on this PR's merge commit | [#22](https://github.com/nathansottung/gps-time/pull/22) |
@@ -594,6 +639,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Hardware |  | Dual-band receiver: optional raw-data collector (RAWX/SFRBX; RAM ring, 30 s chunks off the SD card, privacy as coordinates) | planned | off by default | [#98](https://github.com/nathansottung/gps-time/pull/98) |
 | Hardware |  | Dual-band receiver: coordinator-tier PPP (RTKLIB / PRIDE PPP-AR, IGS products) | planned | with the geophysics roadmap Tier 2 | [#98](https://github.com/nathansottung/gps-time/pull/98) |
 | Repo |  | Public release checklist run: history scan, licensing, README and CONTRIBUTING for outside readers | done | no history rewrite needed; owner steps left (dataset sources, the flip, settings) in `public-release-checklist.md` §8 | [#100](https://github.com/nathansottung/gps-time/pull/100) |
+| Repo |  | Pre-flip re-check (gitleaks over all 550 commits) and `CODE_OF_CONDUCT.md` | done | no secrets or real coordinates; going public stays the owner's step (`public-release-checklist.md` §8) | [#183](https://github.com/nathansottung/gps-time/pull/183) |
 | Repo |  | Sky data provenance: Messier from OpenNGC (CC BY-SA 4.0, own file), stars and constellations from d3-celestial (BSD-3), rebuilt and checkable from source | done | stars were d3-celestial, not the Yale BSC; 3 Messier objects and 7 magnitudes replaced with OpenNGC's | [#101](https://github.com/nathansottung/gps-time/pull/101) |
 | Repo |  | M102 mapped to NGC 5866 (Spindle Galaxy), marked as departing from OpenNGC; "Spindle" lookup restored | done | owner's decision; the only override in `tools/build_sky_data.py` | [#102](https://github.com/nathansottung/gps-time/pull/102) |
 | Repo |  | Coordinator, RF tasking and FM TDOA trial specs, sensor roadmap and reference node parts list imported and indexed | done | owner-provided, copied verbatim; no items scheduled | [#103](https://github.com/nathansottung/gps-time/pull/103) |

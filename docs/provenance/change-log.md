@@ -2352,3 +2352,197 @@ The owner's evidence from the Pi on rc.8: `readsb: ERROR: Unknown device type:rt
 - **Aviation:** the stale "ADS-B / UAT — PLANNED" card and its preview values (`adsbStats`) are gone. A 978 MHz UAT map card (from `/api/aircraft-map` → `uat`: state, aircraft, data age, link to `/skyaware978/`) sits beside the 1090 MHz map card; one poll for both. `uatState()` in `web/src/lib/aircraftmap.ts`.
 - **Tests:** `tests/test_sdr_stack.py`: readsb built from the pinned tag with `RTLSDR=yes` and installed in `/usr/local/bin`; a build without RTL-SDR support never installed or enabled (exit 3); an rc.8-era binary rebuilt; a commit mismatch; 978 MHz without SoapySDR's driver; check mode reporting both and changing nothing; the owner's new serials without an index warning; `TestDecoderChecks` for the check itself (Debian's output fails, an RTL-SDR build passes, a missing or silent binary fails, the exact arguments). `web/src/lib/aircraftmap.test.ts`: `uatState`.
 - **Docs:** `deploy/sdr-stack.md` ("readsb with RTL-SDR support", "Two dongles"), `releases/v1.6.0-rc.9.md`, and the version lines. The tag `v1.6.0-rc.9` goes on this PR's merge commit. Not deployed.
+
+## 2026-11-19 — Pre-public re-check and code of conduct
+
+- **History:** gitleaks 8.21.2 over all 550 commits on every ref: 6 hits, all false positives (signing-key fingerprints, test token, fake key fixture). No real coordinates; only noreply identities. No rewrite needed.
+- **Added:** `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, private reporting through GitHub).
+- **Docs:** `public-release-checklist.md` §1 and §8; `STATUS.md` row. No code or station behaviour changed.
+
+## 2026-12-10 — Station favicon
+
+Added a locally served favicon based on the station instrument mark. The
+built UI resolves it under its own deployment path.
+
+## 2026-12-10 — GT-P001 roadmap workflow
+
+Added the implementation queue, agent instructions, decision ledger and handoff workflow. Development is on the separate roadmap branch.
+
+## 2026-12-10 — GT-P002 community and radio documentation
+
+Added maintainer and module support criteria, a module proposal form, a label
+setup helper, and radio reception and feeder data-sharing guidance. Updated the
+roadmap counts and maturity references.
+
+## 2026-12-10 — GT-P010 decoder readiness
+
+Moved the runtime decoder check after the installer service steps and preserved
+readsb's runtime directory. The Web SDR installer leaves an active session
+alone. The aircraft map can poll while decoder data is unavailable. Not
+verified on hardware.
+
+## 2026-12-10 — GT-P011 and GT-P020
+
+Documented the upstream PiAware UAT settings and added a regression check for
+the configured input. The profile generator now accepts a validated
+`GTP_PPS_GPIO` override. Not verified on hardware.
+
+## 2026-12-10 — GT-P021 to GT-P023 board and receiver groundwork
+
+Added the board-aware generator, HackerGadgets AIO profile and read-only
+hardware preflight. Updated CPU thermal zone selection and kept unknown input
+power distinct from platforms without input-power telemetry. The gpsd
+collector now waits within its original poll budget for a delayed fix. Not
+verified on hardware.
+
+## 2026-12-10 — GT-P024 board migration
+
+Added a Pi 4 to Pi 5 checklist and an encrypted migration fixture that checks
+board-specific oscillator history. Not verified on hardware.
+
+## 2026-12-10 — GT-P030 migration file handling
+
+Hardened migration's local state reads and writes and the installer's state
+ownership step. Root Python startup isolation remains open. Not verified on
+hardware.
+
+## 2026-12-10 — GT-P031 HTTP request intake
+
+Added an idle socket timeout and moved POST routing and header checks before
+body reads. Station load validation remains open. Not verified on hardware.
+
+## 2026-12-10 — GT-P024 migration verification
+
+Added dry-run coverage to the Pi 4-to-Pi 5 fixture and linked the target-board
+preflight in the migration checklist. Not verified on hardware.
+
+## 2026-12-10 — GT-P031 station load budget
+
+Bounded connection and almanac work, documented station CPU and scheduling
+caps, and added a read-only idle/loaded timing monitor for a second host.
+Not verified on hardware.
+
+## 2026-12-10 — GT-P030 privileged runtime
+
+Moved privileged entry points and the installation interpreter to a
+root-owned runtime. The module supervisor validates station configuration
+before applying it and disables modules if their configuration cannot be
+read safely. Not verified on hardware.
+
+## 2026-12-10 — GT-P032 package and key verification
+
+Pinned direct and transitive station wheels by version and SHA-256.
+The FlightAware and Web SDR installers now require a sole pinned
+primary signing key. Ephemeris verification and other review items
+remain open in the handoff. Not verified on hardware.
+
+## 2026-12-10 — GT-P033 missed-pulse report
+
+Added an offline report of counter increases and overlapping station
+observations. The report keeps resets and unattributed intervals separate.
+Not verified on hardware.
+
+## 2026-12-10 — GT-P040 documentation site build
+
+Added a strict MkDocs Material build and a guarded manual Pages workflow.
+The station runtime has no dependency on the site. Publication remains
+pending.
+
+## 2026-12-10 — GT-P041 verified bootstrap
+
+Added a checksum-verified release bootstrap with a dry run, hardware
+profile selection, and CI fixtures. Documented the core-only Pi image plan.
+No installation or image deployment was run.
+
+## 2026-12-10 — GT-P042 release signing decision
+
+Recorded the owner decision between minisign and cosign keyless signing.
+
+## 2026-12-10 — GT-P043 station web shell
+
+Split route modules, added a full-screen clock, and made the static
+application shell available offline on secure origins. Station data stays
+live only. Not verified on hardware.
+
+## 2026-12-10 — GT-P050 PPS state history
+
+Added outage rollups and bounded seven-day PPS state observations to
+the diagnostics page. The availability denominator excludes gaps.
+No extra disk writes were added to the PPS poller. Not verified on hardware.
+
+## 2026-12-10 — GT-P080 aircraft crossings
+
+Added short-horizon aircraft crossing candidates from local readsb data and
+the station ephemeris, an observer-relative all-sky view, and a solar viewing
+acknowledgment. Forecasts are disabled in hidden and rounded location modes.
+Not verified on hardware.
+
+## 2026-12-10 — GT-P080 track quality and privacy
+
+Added an empty hidden-mode response, rounded observer forecasts, independent
+position confirmation, and track maneuver limits. The uncertainty envelope
+grows with forecast lead time.
+
+## 2026-12-10 — GT-P081 satellite and camera-field forecasts
+
+Added selected satellite forecasts using cached orbital elements, with Sun
+and Moon disk checks and a camera-field trail. Radiosonde support is pending.
+
+## 2026-12-10 — GT-P082 offline solar extras
+
+Added modeled solar time, geometry, irradiance, energy and seasons, plus a
+local civil greyline indicator and privacy-aware Maidenhead locator.
+
+## 2026-12-10 — GT-P090 weather module and receiver profiles
+
+Added a local weather observation example and moved the HackerGadgets and
+ZED-F9 receiver snippet settings into declarative receiver manifests.
+
+## GT-P091 — Bounded UTC look-back buffer
+
+Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../handoff/GT-P091.md).
+
+## GT-P092 — Coordinator event picking, correlation and grid location
+
+Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT-P092.md).
+
+## GT-P093 — Offline versioned reference-pack installer library
+
+Fixture-tested integrity and install; dataset and consumers pending. See [handoff](../handoff/GT-P093.md).
+
+## GT-P094 — Offline weighted clock offset fit
+
+Synthetic fixture passes; RF node and live coordination pending. See [handoff](../handoff/GT-P094.md).
+
+## GT-P095 — Offline two-node residuals and three-node fixed-altitude solve
+
+Synthetic fixture passes; reference catalog and trust modules pending. See [handoff](../handoff/GT-P095.md).
+
+## GT-P102 — Modeled acoustic thunder range from paired timestamps
+
+Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../handoff/GT-P102.md).
+
+## GT-P105 — Optional desktop tray launcher and plan
+
+URL tests pass; native desktop testing pending. See [handoff](../handoff/GT-P105.md).
+
+## GT-P100 — NTS server
+
+Owner hold pending confirmation. See [handoff](../handoff/GT-P100.md).
+
+## GT-P101 — PTP via linuxptp
+
+Owner hold and hardware selection pending. See [handoff](../handoff/GT-P101.md).
+
+## GT-P103 — Additional metrology sensors
+
+Input priorities and samples pending. See [handoff](../handoff/GT-P103.md).
+
+## GT-P104 — Network partner adapters
+
+Partner selection and interface terms pending. See [handoff](../handoff/GT-P104.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.

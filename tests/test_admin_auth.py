@@ -315,6 +315,30 @@ class TestOriginAndHost(AuthBase):
         self.assertEqual(self.req("GET", "/api/auth", host="gpstime.example.lan")[0], 200)
 
 
+class TestPostPreflight(unittest.TestCase):
+    def test_header_rejections_do_not_consume_the_body(self):
+        for path, host_ok, origin_ok, content_type, length in (
+            ("/api/admin", False, True, "application/json", "32"),
+            ("/not-a-route", True, True, "application/json", "32"),
+            ("/api/admin", True, False, "application/json", "32"),
+            ("/api/admin", True, True, "text/plain", "32"),
+            ("/api/admin", True, True, "application/json", "99999999"),
+        ):
+            with self.subTest(path=path, host=host_ok, origin=origin_ok, ctype=content_type, length=length):
+                handler = object.__new__(server.Handler)
+                handler.path = path
+                handler.close_connection = False
+                handler.headers = {"Content-Type": content_type, "Content-Length": length}
+                handler.rfile = mock.Mock()
+                handler._host_ok = mock.Mock(return_value=host_ok)
+                handler._json = mock.Mock()
+                handler.send_error = mock.Mock()
+                with mock.patch.object(security, "origin_allowed", return_value=origin_ok):
+                    handler.do_POST()
+                handler.rfile.read.assert_not_called()
+                self.assertTrue(handler.close_connection)
+
+
 class TestDemoIsolation(AuthBase):
     demo = True
     with_token = False
@@ -394,7 +418,7 @@ class TestDeploymentFiles(unittest.TestCase):
         sh = (ROOT / "install.sh").read_text()
         self.assertIn("useradd --system", sh)
         self.assertIn("/etc/polkit-1/rules.d/50-gps-time-pi.rules", sh)
-        self.assertIn("python3 -m gps_time_pi.admin_token", sh)
+        self.assertIn('"$VENV/bin/python" -I -m gps_time_pi.admin_token', sh)
         self.assertIn('chmod 1775 "$DEST"', sh)
 
 

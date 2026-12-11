@@ -1,0 +1,27 @@
+name: New module proposal
+description: Propose an optional GPS Time module.
+body:
+  - type: textarea
+    id: measurement
+    attributes:
+      label: Measurement and intended output
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware and compute tier
+    validations:
+      required: true
+  - type: textarea
+    id: timing
+    attributes:
+      label: Timing and uncertainty requirements
+    validations:
+      required: true
+  - type: textarea
+    id: licensing
+    attributes:
+      label: Data sources, licence and privacy implications
+    validations:
+      required: true

@@ -8,6 +8,7 @@ real voltage/current, and we compute watts from it when available.
 """
 
 import os
+from pathlib import Path
 import re
 import subprocess
 import threading
@@ -55,6 +56,26 @@ def decode_throttled(raw):
             "any_now": bool(val & 0xF), "any_ever": bool(val & 0xF0000)}
 
 
+def cpu_temp(thermal_dir=Path("/sys/class/thermal")):
+    """Read the named CPU/SoC thermal zone, with the legacy zone as fallback."""
+    def read_temperature(path):
+        try:
+            return round(int(path.read_text()) / 1000, 1)
+        except (OSError, ValueError):
+            return None
+
+    for zone in sorted(thermal_dir.glob("thermal_zone*")):
+        try:
+            kind = (zone / "type").read_text().strip()
+        except OSError:
+            continue
+        if kind in {"cpu-thermal", "cpu_thermal", "soc-thermal"}:
+            sample = read_temperature(zone / "temp")
+            if sample is not None:
+                return sample
+    return read_temperature(thermal_dir / "thermal_zone0" / "temp")
+
+
 def _pmic_power():
     """Pi 5 only: PMIC ADC gives real rails. Returns watts on the 5V input
     if the readings parse; None elsewhere (Pi 4 cannot measure power)."""
@@ -64,10 +85,11 @@ def _pmic_power():
     volts = dict(re.findall(r"(\w+)_V volt\(\d+\)=([\d.]+)V", out))
     amps = dict(re.findall(r"(\w+)_A current\(\d+\)=([\d.]+)A", out))
     v, a = volts.get("EXT5V"), amps.get("EXT5V")
-    if v and a:
-        return {"volts": float(v), "amps": float(a),
-                "watts": round(float(v) * float(a), 2)}
-    return None
+    try:
+        voltage, current = float(v), float(a)
+    except (TypeError, ValueError):
+        return None
+    return {"volts": voltage, "amps": current, "watts": round(voltage * current, 2)}
 
 
 def _meminfo():
@@ -117,9 +139,12 @@ def diagnostics():
     d["core_volts"] = volts.split("=")[1] if volts and "=" in volts else None
     d["throttled"] = _throttled()
     d["power"] = _pmic_power()
-    d["power_note"] = ("Measured at PMIC" if d["power"] else
-                       "This Pi cannot measure its own wattage; voltage and "
-                       "throttle flags below are the power-supply diagnostics.")
+    if d["power"]:
+        d["power_note"] = "Measured at PMIC"
+    elif (d["model"] or "").startswith("Raspberry Pi 4"):
+        d["power_note"] = "Pi 4 has no input wattage measurement; see voltage and throttle flags."
+    else:
+        d["power_note"] = "Input wattage is unavailable; see voltage and throttle flags when reported."
 
     # RAM-log status
     log = chrony.tracking_log_path()

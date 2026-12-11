@@ -634,7 +634,10 @@ STUB = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$STUB_LOG"
 case "$(basename "$0")" in
   dpkg) exit "${STUB_DPKG_RC:-1}" ;;
-  systemctl) [ "$1" = is-enabled ] && exit "${STUB_ENABLED_RC:-1}"; exit 0 ;;
+  systemctl)
+    [ "$1" = is-enabled ] && exit "${STUB_ENABLED_RC:-1}"
+    [ "$1" = is-active ] && exit "${STUB_ACTIVE_RC:-3}"
+    exit 0 ;;
   curl) out=""; while [ $# -gt 0 ]; do [ "$1" = -o ] && out="$2"; shift; done; echo key > "$out"; exit 0 ;;
   gpg)
     if [ "$1" = --show-keys ]; then echo "pub:-:4096:1:B64EADD5CB69C981:::::"; echo "fpr:::::::::${STUB_FPR}:"; exit 0; fi
@@ -676,6 +679,17 @@ class TestScript(unittest.TestCase):
 
     def calls(self):
         return self.log.read_text().splitlines() if self.log.exists() else []
+
+    def test_active_session_is_left_alone_during_install_or_removal(self):
+        path = self.root / "etc/systemd/system/gps-time-websdr.service"
+        path.parent.mkdir(parents=True)
+        path.write_text("[Unit]\n")
+        for mode in ("1", "0"):
+            result = self.run_script(GTP_WEBSDR=mode, STUB_ACTIVE_RC="0")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("stop the active web SDR session", result.stderr)
+            self.assertEqual(path.read_text(), "[Unit]\n")
+        self.assertEqual(self.calls(), ["systemctl is-active --quiet gps-time-websdr.service"] * 2)
 
     def test_unset_changes_nothing(self):
         r = self.run_script()

@@ -1,0 +1,25 @@
+name = "zed-f9t"
+version = "0.1.0"
+types = ["receiver"]
+maturity = "experimental"
+interface = "1.0"
+summary = "Generator receiver profile for zed-f9t"
+
+[hardware]
+required = "zed-f9t receiver and board-appropriate connections"
+
+[timing]
+needed = "none"
+if_worse = "Without a connected and explicitly configured PPS pin this profile uses NMEA-only timing."
+
+[permissions]
+network = false
+devices = []
+storage = "none"
+
+[licence]
+code = "MIT"
+
+[receiver]
+uart = "/dev/ttyACM0"
+note = "zed-f9t USB receiver; wire and select a PPS GPIO explicitly for pulse timing"

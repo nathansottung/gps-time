@@ -88,6 +88,7 @@ class TestUnits(unittest.TestCase):
         self.assertIn('default = "/run/readsb/aircraft.json"', manifest)
         self.assertIn('default = "/run/skyaware978/aircraft.json"', manifest)
         self.assertIn("RuntimeDirectory=readsb\n", unit("gps-time-readsb.service"))
+        self.assertIn("RuntimeDirectoryPreserve=yes\n", unit("gps-time-readsb.service"))
         self.assertIn("RuntimeDirectory=skyaware978\n", unit("gps-time-skyaware978.service"))
 
     def test_modules_drop_in_allows_localhost_only(self):
@@ -108,9 +109,10 @@ class TestUnits(unittest.TestCase):
         self.assertLess(check, text.index('printf "Cannot install:'))
         self.assertLess(check, text.index("apt-get update"))
         # The install itself: a failure is a warning; a failed check after it (exit 3) is said again at the end.
-        self.assertIn("bash scripts/sdr-stack.sh || SDR_RC=$?", text)
+        self.assertIn("bash scripts/sdr-stack.sh install-only || SDR_RC=$?", text)
+        self.assertGreater(text.index("bash scripts/sdr-stack.sh verify"), text.index("systemctl restart gps-time-pi"))
         self.assertIn("CHECK FAILED", text[text.rindex('if [ "$SDR_RC" = 3 ]'):])
-        self.assertLess(text.index("gps-time-modules.service /etc/systemd/system/"), text.index("bash scripts/sdr-stack.sh ||"))
+        self.assertLess(text.index("gps-time-modules.service /etc/systemd/system/"), text.index("bash scripts/sdr-stack.sh install-only ||"))
 
     def test_an_empty_serial_never_starts_a_decoder(self):
         # rc.7: readsb with an empty serial exited 1 and restarted for ever. ExecCondition skips the
@@ -399,6 +401,15 @@ class TestScript(unittest.TestCase):
         r = self.run_script("check", GTP_SDR="1", GTP_SDR_1090_SERIAL="a;b", decoders_write=False)
         self.assertEqual(r.returncode, 1)
         self.assertEqual(self.run_script("check", decoders_write=False).returncode, 0)   # GTP_SDR unset
+
+    def test_install_only_defers_the_runtime_check_until_verify(self):
+        install = self.run_script("install-only", GTP_SDR="1", GTP_SDR_1090_SERIAL="00000001",
+                                  decoders_write=False)
+        self.assertEqual(install.returncode, 0, install.stdout + install.stderr)
+        self.assertNotIn("systemctl is-active gps-time-readsb.service", self.calls())
+        verify = self.run_script("verify")
+        self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+        self.assertIn("check: /run/readsb/aircraft.json exists.", verify.stdout)
 
     def test_the_check_after_the_install_finds_a_running_readsb(self):
         r = self.run_script(GTP_SDR="1", GTP_SDR_1090_SERIAL="00000001")
