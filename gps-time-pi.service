@@ -3,16 +3,23 @@ Description=GPS Time Pi status and almanac
 After=network.target chrony.service
 
 [Service]
-WorkingDirectory=/opt/gps-time-pi
+WorkingDirectory=/opt/gps-time-runtime
 Environment=GTP_CONFIG=/opt/gps-time-pi/config.json
+Environment=GTP_EPHEMERIS=/opt/gps-time-pi/gps_time_pi/data/de440s.bsp
+Environment=GTP_WEB_DIST=/opt/gps-time-pi/web/dist
 # Optional, comma-separated: extra hostnames (e.g. a DNS name for the station)
 # and reverse-proxy origins accepted by the Host/Origin checks. IP addresses,
 # localhost and this machine's hostname(.local) are always accepted.
 #Environment=GTP_ALLOWED_HOSTS=gpstime.example.lan
 #Environment=GTP_ALLOWED_ORIGINS=https://gpstime.example.lan
 # Dependencies (skyfield) live in the venv that install.sh creates.
-ExecStart=/opt/gps-time-pi/venv/bin/python -m gps_time_pi.server
+ExecStart=/opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.server
 Restart=always
+# Preserve headroom for chrony and receiver services on the station.
+CPUQuota=200%
+Nice=5
+IOSchedulingClass=idle
+TasksMax=96
 
 # Unprivileged (review GPS-014). Management actions go through polkit
 # (/etc/polkit-1/rules.d/50-gps-time-pi.rules), which allows only restarting

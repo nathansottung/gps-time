@@ -200,6 +200,14 @@ class TestUnits(unittest.TestCase):
         self.assertIn("beast_reduce_plus_out", start)
         self.assertIn("DynamicUser=yes", u)
 
+    def test_piaware_has_a_separate_opt_in_uat_input(self):
+        helper = (SYSTEM / "piaware-settings").read_text(encoding="utf-8")
+        self.assertIn("systemctl is-enabled --quiet gps-time-dump978.service", helper)
+        self.assertIn("piaware-config uat-receiver-type other", helper)
+        self.assertIn("piaware-config uat-receiver-host 127.0.0.1", helper)
+        self.assertIn("piaware-config uat-receiver-port 30978", helper)
+        self.assertIn("piaware-config uat-receiver-type none", helper)
+
     def test_piaware_never_reads_gpsd_and_mlat_is_opt_in(self):
         h = (SYSTEM / "piaware-settings").read_text(encoding="utf-8")
         self.assertIn("piaware-config use-gpsd no", h)

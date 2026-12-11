@@ -1,0 +1,20 @@
+site_name: GPS Time
+site_description: Documentation for the GPS Time Raspberry Pi measurement station
+site_url: https://nathansottung.github.io/gps-time/
+repo_url: https://github.com/nathansottung/gps-time
+theme:
+  name: material
+  font: false
+plugins:
+  - search
+nav:
+  - Documentation: README.md
+  - Index: INDEX.md
+  - Deploy:
+      - Fresh station: deploy/fresh-pi-install.md
+      - Hardware profiles: HARDWARE-PROFILES.md
+      - Move a station: deploy/migrate.md
+  - Reference:
+      - API: api/endpoints.md
+      - Status: STATUS.md
+      - Roadmap: ROADMAP.md

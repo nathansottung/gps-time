@@ -64,9 +64,69 @@ WANT="${GTP_SDR-}"
 CHECK_ONLY=0
 [ "${1-}" = check ] && CHECK_ONLY=1
 # How long the check after the install waits for the decoders to write their first file.
-WAIT_S="${GTP_SDR_WAIT_S:-10}"
+WAIT_S="${GTP_SDR_WAIT_S:-30}"
 
 say() { echo "SDR stack: $*"; }
+
+verify_decoders() {
+  local serial1090 serial978 web_serial unit file serial state checks="" failed=0
+  local -a units
+  serial1090="$(dongle_saved "$ENVFILE" GTP_SDR_1090_SERIAL)"
+  serial978="$(dongle_saved "$ENVFILE" GTP_SDR_978_SERIAL)"
+  web_serial="$(dongle_saved "$ROOT/etc/default/gps-time-websdr" GTP_WEBSDR_SERIAL)"
+  if [ -n "$serial1090" ] && [ "$serial1090" != none ] && [ "${OWN_READSB:-0}" = 0 ]; then
+    checks="readsb:/run/readsb/aircraft.json:$serial1090"
+  fi
+  if [ -n "$serial978" ] && [ "$serial978" != none ]; then
+    checks="$checks skyaware978:/run/skyaware978/aircraft.json:$serial978"
+  fi
+  local check rest elapsed all_active
+  for check in $checks; do
+    unit="${check%%:*}"; rest="${check#*:}"; file="${rest%%:*}"; serial="${rest#*:}"
+    units=("gps-time-$unit.service")
+    [ "$unit" != skyaware978 ] || units=(gps-time-dump978.service "${units[@]}")
+    if [ "$web_serial" = "$serial" ] && systemctl is-active --quiet gps-time-websdr.service; then
+      say "check: ${units[*]} paused: the web SDR has dongle $serial; it comes back when the web SDR stops."
+      continue
+    fi
+    systemctl reset-failed "${units[@]}" >/dev/null 2>&1 || true
+    for ((elapsed=0; elapsed<WAIT_S; elapsed++)); do
+      all_active=1
+      for unit in "${units[@]}"; do
+        [ "$(systemctl is-active "$unit" 2>/dev/null)" = active ] || all_active=0
+      done
+      [ "$all_active" = 0 ] || [ ! -s "$ROOT$file" ] || break
+      sleep 1
+    done
+    for unit in "${units[@]}"; do
+      state="$(systemctl is-active "$unit" 2>/dev/null)"
+      if [ "$state" = active ]; then
+        say "check: $unit is active (dongle $serial)."
+      else
+        failed=1
+        say "CHECK FAILED: $unit is ${state:-unknown}, not active (dongle $serial). Its last lines:" >&2
+        journalctl -u "$unit" -n 12 --no-pager 2>/dev/null | sed 's/^/    /' >&2 || true
+      fi
+    done
+    if [ -s "$ROOT$file" ]; then
+      say "check: $file exists."
+    else
+      failed=1
+      say "CHECK FAILED: $file does not exist or is empty after ${WAIT_S} s." >&2
+    fi
+  done
+  return "$failed"
+}
+
+if [ "${1-}" = verify ]; then
+  . "$(dirname "$0")/dongle-roles.sh"
+  OWN_READSB=0
+  if systemctl is-enabled --quiet readsb.service 2>/dev/null; then
+    OWN_READSB=1
+  fi
+  verify_decoders || exit 3
+  exit 0
+fi
 
 if [ -z "$WANT" ]; then
   [ "$CHECK_ONLY" = 1 ] && exit 0
@@ -369,41 +429,8 @@ if [ "$HAVE978" = 1 ]; then
 else
   systemctl disable --now gps-time-dump978.service gps-time-skyaware978.service >/dev/null 2>&1 || true
 fi
-# The check that would have caught rc.7's crash loop: after WAIT_S seconds, is each enabled decoder
-# active, and has it written its aircraft.json? A report, never a change; exit 3 tells install.sh.
-web_has() {   # web_has <serial>: the web SDR is running on that dongle (so its decoder is paused)
-  [ -n "$1" ] && [ "$WEB_SERIAL" = "$1" ] && systemctl is-active --quiet gps-time-websdr.service 2>/dev/null
-}
-CHECKS=""
-[ "$OWN_READSB" = 0 ] && [ "$HAVE1090" = 1 ] && [ -n "$S1090" ] && CHECKS="$CHECKS gps-time-readsb.service:/run/readsb/aircraft.json:$S1090"
-[ "$HAVE978" = 1 ] && [ -n "$S978" ] && CHECKS="$CHECKS gps-time-skyaware978.service:/run/skyaware978/aircraft.json:$S978"
-if [ -n "$CHECKS" ]; then
-  echo "== SDR stack: check after ${WAIT_S} s =="
-  sleep "$WAIT_S"
-  for c in $CHECKS; do
-    u="${c%%:*}"; rest="${c#*:}"; json="${rest%%:*}"; serial="${rest#*:}"
-    [ "$u" = gps-time-skyaware978.service ] && units_for="gps-time-dump978.service $u" || units_for="$u"
-    if web_has "$serial"; then
-      say "check: $units_for paused: the web SDR has dongle $serial; it comes back when the web SDR stops."
-      continue
-    fi
-    for x in $units_for; do
-      state="$(systemctl is-active "$x" 2>/dev/null)"; state="${state:-unknown}"
-      if [ "$state" = active ]; then
-        say "check: $x is active (dongle $serial)."
-      else
-        CHECK_FAILED=1
-        say "CHECK FAILED: $x is $state, not active (dongle $serial). Its last lines:" >&2
-        journalctl -u "$x" -n 12 --no-pager 2>/dev/null | sed 's/^/    /' >&2 || true
-      fi
-    done
-    if [ -f "$ROOT$json" ]; then
-      say "check: $json exists."
-    else
-      CHECK_FAILED=1
-      say "CHECK FAILED: $json does not exist after ${WAIT_S} s." >&2
-    fi
-  done
+if [ "${1-}" != install-only ]; then
+  verify_decoders || CHECK_FAILED=1
 fi
 
 # The supervisor runs nothing while the experimental switch is off, so with the SDR stack asked

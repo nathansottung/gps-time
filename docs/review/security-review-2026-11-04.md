@@ -19,13 +19,13 @@ The owner's rc.6 list, item 4: "A fresh security review of everything else; fix 
 
 - **M1, root trusting files the web service's user can write** (`/opt/gps-time-pi` is group-writable by `gps-time`).
   - **Fixed in #171:** the root `gps-time-websdr-signout.service` runs no Python, and the web SDR installer's Python runs isolated (`-I`).
-  - **Open:** `python -m` with `WorkingDirectory=/opt/gps-time-pi` in `gps-time-modules.service` and in `install.sh` (as root); `chown` and `migrate import` following symlinks there.
+  - **Partial in GT-P030:** migration opens bounded, regular state files without following the final symlink and writes through uniquely created temporary files. The installer applies ownership to the link itself if one is present. The privileged Python entry points and bundled root scripts use a separate, root-owned runtime. The supervisor reads a bounded regular configuration file as data and stops modules on an invalid configuration. Upgrade and rollback require Pi validation.
   - **Who can use it:** someone who already runs code as `gps-time`. A LAN attacker can't do it directly.
   - **Proposed:** keep `/opt/gps-time-pi` root-owned, move the service's state to a subfolder, run root Python with `-P`/`-I`, and use `O_NOFOLLOW`/`chown -h`. This is its own change, because it moves every state file.
 - **M2, denial of service from the LAN.**
   - **What:** the web server reads up to 2 MB of POST body before any check, has unlimited threads and no idle timeout, and no `MemoryMax=`/`TasksMax=`. A new `/api/almanac` date costs seconds of CPU.
   - **Effect:** a LAN script could starve the in-process timing poller.
-  - **Status:** open. Proposed: `Handler.timeout`, checks before the body is read, a request semaphore, unit caps, and a limit on almanac dates.
+  - **Partial in GT-P031:** the station checks POST routing and headers before reading the body and applies a socket idle timeout. GT-P031 also bounds active connections and almanac work and sets station unit caps. Pi load and timing measurements remain open.
 
 ## Low (open)
 

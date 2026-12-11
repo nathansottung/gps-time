@@ -37,9 +37,11 @@ import io
 import json
 import os
 import secrets
+import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -157,11 +159,28 @@ def unpack(blob, passphrase):
     return manifest, out
 
 
+def _read_state(path):
+    """Read bounded regular station state without following its final path component."""
+    path = Path(path)
+    if path.is_symlink():
+        raise MigrateError(f"refusing linked station state: {path.name}")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise MigrateError(f"refusing non-regular or linked station state: {path.name}")
+        data = stream.read(MAX_FILE + 1)
+        if len(data) > MAX_FILE:
+            raise MigrateError(f"station state exceeds the size limit: {path.name}")
+        return data
+
+
 def collect(dest=DEST, etc=ETC):
     contents = {}
     for name, (path, *_rest) in files(dest, etc).items():
         try:
-            contents[name] = Path(path).read_bytes()
+            contents[name] = _read_state(path)
         except FileNotFoundError:
             continue
     if "config.json" not in contents:
@@ -190,23 +209,24 @@ def _ids(user, group):
         raise MigrateError(f"user or group {user}:{group} doesn't exist: run install.sh on this Pi first") from None
 
 
-def _chown(path, user, group):
-    if _as_root():                               # tests run unprivileged: ownership stays the caller's
-        os.chown(path, *_ids(user, group))
-
-
 def _write(path, data, user, group, mode):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".migrate-tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "wb") as f:
-        f.write(data)
-        f.flush()
-        os.fsync(f.fileno())
-    _chown(tmp, user, group)
-    os.chmod(tmp, mode)
-    os.replace(tmp, path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.migrate-")
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            if _as_root():
+                os.fchown(stream.fileno(), *_ids(user, group))
+            if hasattr(os, "fchmod"):
+                os.fchmod(stream.fileno(), mode)
+            else:
+                os.chmod(tmp, mode)
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 
 def service_running():
@@ -253,12 +273,18 @@ def import_(path, passphrase, dest=DEST, etc=ETC, dry_run=False, running=service
         for name in contents:                    # before writing anything: the accounts must exist
             _ids(*table[name][1:3])
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now or time.time()))
+    existing = {}
+    for name in sorted(contents):
+        try:
+            existing[name] = _read_state(table[name][0])
+        except FileNotFoundError:
+            continue
     done = []
     for name in sorted(contents):
         target, user, group, mode, part = table[name]
         target = Path(target)
-        exists = target.exists()
-        same = exists and target.read_bytes() == contents[name]
+        exists = name in existing
+        same = exists and existing[name] == contents[name]
         action = "unchanged" if same else ("replaced" if exists else "added")
         if not dry_run and not same:
             if exists:

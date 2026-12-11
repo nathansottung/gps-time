@@ -47,13 +47,13 @@ On the station, over SSH (read-only for timing: chrony, gpsd and PPS are not tou
 python3 -m gps_time_pi.secpulse --line 23 --rt --log /dev/shm/secpulse.csv
 ```
 
-- Use the venv Python on an installed station: `/opt/gps-time-pi/venv/bin/python`.
+- Use the venv Python on an installed station: `/opt/gps-time-runtime/venv/bin/python`.
 - It needs read/write access to `/dev/gpiochip0` (the `gpio` group on Raspberry Pi OS); `--rt` needs root or `CAP_SYS_NICE`.
 - `--log` goes to `/dev/shm` (RAM), not the SD card, so nothing is written to the SD card at 1 Hz. Copy it off afterwards. Without `--log`, it prints one summary line per minute.
 - To keep it running after you log out:
 
   ```bash
-  sudo systemd-run --unit=gps-time-secpulse --working-directory=/opt/gps-time-pi /opt/gps-time-pi/venv/bin/python -m gps_time_pi.secpulse --line 23 --rt --log /dev/shm/secpulse.csv
+  sudo systemd-run --unit=gps-time-secpulse --working-directory=/opt/gps-time-runtime /opt/gps-time-runtime/venv/bin/python -I -m gps_time_pi.secpulse --line 23 --rt --log /dev/shm/secpulse.csv
   ```
 
   This runs as root. It opens one GPIO line and nothing else.

@@ -121,6 +121,17 @@ For UART/NMEA only:
 python3 tools/generate_config.py --uart /dev/serial0 --no-pps
 ```
 
+A selected profile supplies the default PPS pin. Set `GTP_PPS_GPIO` to a BCM
+pin number from 0 to 27 to override it, or use `--pps-gpio` for a command-line
+override. `--no-pps` omits the PPS overlay. The PPS page displays the pin read
+from the running station's boot configuration.
+
+```bash
+GTP_PPS_GPIO=6 python3 tools/generate_config.py --uart /dev/ttyAMA0 --no-cpu-lock
+```
+
+See the [HackerGadgets HAT profile](deploy/hackergadgets-aio.md) for Pi 5 UART0, GPIO 6 PPS, and the PCF85063A RTC.
+
 ## Common install sequence
 
 After generating a profile:
