@@ -2495,3 +2495,8 @@ ZED-F9 receiver snippet settings into declarative receiver manifests.
 ## GT-P091 — Bounded UTC look-back buffer
 
 Fixture-tested buffer; capture policy and dashboard pending. See [handoff](../handoff/GT-P091.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
