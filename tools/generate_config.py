@@ -13,10 +13,10 @@ Writes config.txt.snippet, gpsd.default and chrony.conf.snippet into
 import argparse
 import os
 import sys
+import tomllib
+from pathlib import Path
 
 PROFILES = {
-    "hackergadgets-aio": dict(uart="/dev/ttyAMA0", pps=6, rtc="pcf85063a", board="pi5",
-        note="HackerGadgets RTL-SDR + LoRa + GPS + RTC HAT (not verified on hardware)"),
     "uputronics": dict(uart="/dev/ttyAMA0", pps=18, rtc="rv3028",
         note="Uputronics GPS/RTC Expansion Board (u-blox MAX-M8Q)"),
     "adafruit-ultimate": dict(uart="/dev/ttyAMA0", pps=4, rtc=None,
@@ -29,6 +29,14 @@ PROFILES = {
         note="Generic USB GPS — NMEA only; NO PPS, so no stratum-1 "
              "precision. Expect ~10-100 ms, not microseconds."),
 }
+
+
+RECEIVER_MODULES = ("hackergadgets-aio", "zed-f9p", "zed-f9t")
+MODULES_DIR = Path(__file__).resolve().parents[1] / "modules"
+for receiver in RECEIVER_MODULES:
+    with (MODULES_DIR / receiver / "module.toml").open("rb") as manifest:
+        profile = tomllib.load(manifest)["receiver"]
+    PROFILES[receiver] = {"pps": None, "rtc": None, **profile}
 
 
 def ask(prompt, default):

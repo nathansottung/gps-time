@@ -10,7 +10,7 @@
 import { authHeader, tokenStore, type TokenStore } from './auth';
 import type {
   AdminAction, AdminResult, Almanac, AuthState, LoginResult, AlmanacQuery, CoreStatus,
-  EvidenceIndex, History, LocationMode, ModulesState, NtpService, ObjectResult, Oscillator, OscillatorProfileExport, Ping, ProfileImportResult, References, Satellites, SdrStatus, SettingResult, WebSdrStatus, AircraftMapStatus, TimeQuality, ClipsStatus, ClipRequest, SkyObstructionResult, Capability, Shadow, Stability, Survey, SystemDiagnostics, AirbandStatus, FeedersStatus,
+  EvidenceIndex, History, LocationMode, ModulesState, NtpService, ObjectResult, Oscillator, OscillatorProfileExport, Ping, ProfileImportResult, References, Satellites, SdrStatus, SettingResult, WebSdrStatus, AircraftMapStatus, AircraftTransitForecast, SatelliteTransitForecast, TimeQuality, ClipsStatus, ClipRequest, SkyObstructionResult, Capability, Shadow, Stability, Survey, SystemDiagnostics, AirbandStatus, FeedersStatus,
   TimeScales, TimingChain, Unavailable,
 } from './types';
 
@@ -66,6 +66,8 @@ export interface StationApi {
   websdr(): Promise<WebSdrStatus>;
   /** The live aircraft map (tar1090 at /tar1090/): installed, live or paused, station marker. */
   aircraftMap(): Promise<AircraftMapStatus>;
+  satelliteTransits(opts: { sat: string; az?: string; alt?: string; fov?: string }): Promise<SatelliteTransitForecast>;
+  aircraftTransits(): Promise<AircraftTransitForecast>;
   /** Opt-in ADS-B feeders, and everything that shares the station's location. */
   feeders(): Promise<FeedersStatus>;
   /** A feeder on (needs its typed confirmation) or off. Admin token. */
@@ -206,6 +208,18 @@ export function httpApi(base = '', timeoutMs = 8000, token: TokenStore = tokenSt
     sdr: () => json('/api/sdr'),
     websdr: () => json('/api/websdr'),
     aircraftMap: () => json('/api/aircraft-map'),
+    satelliteTransits: async opts => {
+      const response = await request('/api/sky-transits' + query(opts));
+      return response.status === 204
+        ? { available: false, reason: 'Satellite forecasts are hidden by station privacy settings.' }
+        : response.json();
+    },
+    aircraftTransits: async () => {
+      const response = await request('/api/aircraft-transits');
+      return response.status === 204
+        ? { available: false, reason: 'Aircraft forecasts are hidden by station privacy settings.' }
+        : response.json();
+    },
     timeQuality: () => json('/api/time-quality'),
     airband: () => json('/api/airband'),
     clips: () => json('/api/clips'),

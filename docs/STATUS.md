@@ -14,6 +14,28 @@ The [implementation plan](IMPLEMENTATION_PLAN.md) orders upcoming work. See the 
 
 Release signing is waiting on the [GT-P042 tool choice](handoff/GT-P042.md).
 
+- GT-P091 — Bounded UTC look-back buffer. Fixture-tested buffer; capture policy and dashboard pending. [GT-P091](handoff/GT-P091.md) [#203](https://github.com/nathansottung/gps-time/pull/203)
+
+- GT-P092 — Coordinator event picking, correlation and grid location. Synthetic fixture passes; field calibration pending. [GT-P092](handoff/GT-P092.md) [#204](https://github.com/nathansottung/gps-time/pull/204)
+
+- GT-P093 — Offline versioned reference-pack installer library. Fixture-tested integrity and install; dataset and consumers pending. [GT-P093](handoff/GT-P093.md) [#205](https://github.com/nathansottung/gps-time/pull/205)
+
+- GT-P094 — Offline weighted clock offset fit. Synthetic fixture passes; RF node and live coordination pending. [GT-P094](handoff/GT-P094.md) [#206](https://github.com/nathansottung/gps-time/pull/206)
+
+- GT-P095 — Offline two-node residuals and three-node fixed-altitude solve. Synthetic fixture passes; reference catalog and trust modules pending. [GT-P095](handoff/GT-P095.md) [#207](https://github.com/nathansottung/gps-time/pull/207)
+
+- GT-P102 — Modeled acoustic thunder range from paired timestamps. Synthetic fixture passes; weather and VLF acquisition pending. [GT-P102](handoff/GT-P102.md) [#208](https://github.com/nathansottung/gps-time/pull/208)
+
+- GT-P105 — Optional desktop tray launcher and plan. URL tests pass; native desktop testing pending. [GT-P105](handoff/GT-P105.md) [#209](https://github.com/nathansottung/gps-time/pull/209)
+
+- GT-P100 — NTS server. Owner hold pending confirmation. [GT-P100](handoff/GT-P100.md)
+
+- GT-P101 — PTP via linuxptp. Owner hold and hardware selection pending. [GT-P101](handoff/GT-P101.md)
+
+- GT-P103 — Additional metrology sensors. Input priorities and samples pending. [GT-P103](handoff/GT-P103.md)
+
+- GT-P104 — Network partner adapters. Partner selection and interface terms pending. [GT-P104](handoff/GT-P104.md)
+
 ## Next 5 tasks, in order
 
 Re-ordered 2026-10-26 (#124): item 1, the rc.11 soak run, is done (clean; v1.4.0 tagged), leaving five items. Earlier, 2026-10-21 (#114): the trained oscillator profile came in as item 6 (owner). Earlier the same day (#110): the module architecture spec came in as item 5, joined by the observation format (#111). Earlier, 2026-10-21 (#99): legacy removal step 7 was done (with 8 and 9), leaving four items. Earlier, 2026-10-19 (#98): the two done items (chrony history semantics, #93; bounded tracking log, #72) left the list, and the dual-band receiver profile came in as next (owner).
@@ -128,7 +150,7 @@ Owner, 2026-10-19: queue the remaining parity items so the legacy pages can be r
 
 Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.md`, `roadmap/ROADMAP-SDR-RF-OBSERVATORY.md` (scoping), `roadmap/ROADMAP-WEB-UPDATES.md` (FUTURE, low priority; not before the station has run stably on v1.4.0), `roadmap/ROADMAP-OSCILLATOR-AND-MISC.md` (§1 oscillator profile: done, rows OSC; §4 script done; the rest FUTURE), `roadmap/ROADMAP-GEOPHYSICS-DISTRIBUTED-SCIENCE.md` (FUTURE, research; after v1.4.0 and the oscillator profile), `roadmap/ROADMAP-SENSOR-FUSION.md` (FUTURE; extends the geophysics roadmap), `specs/SPEC-COORDINATOR.md` (PLANNED; required before any multi-station feature), `specs/SPEC-RF-TASKING-AND-FM-TDOA-TRIAL.md` (OPTION, planned; extends the RF node spec), `specs/SPEC-RF-REFERENCE-SIGNALS-AND-TRUST.md` (OPTION, planned; extends the RF tasking spec), `specs/SPEC-SDR-PPS-MARKER.md` (RESEARCH; step 1 done, rows PPSM), `hardware/HARDWARE-REFERENCE-NODE.md` (DRAFT parts list). All of them, by phase, for outside readers: `ROADMAP.md`.
 
-**Totals:** 610 rows: 380 done, 14 in progress, 33 next, 183 planned.
+**Totals:** 614 rows: 380 done, 18 in progress, 33 next, 183 planned.
 
 ## Status table
 
@@ -497,6 +519,10 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Repo | GT-P041 | Verify release bootstrap before station installation | in progress | Offline bootstrap dry run covered. Image build stage and clean-image validation pending. | [#194](https://github.com/nathansottung/gps-time/pull/194) |
 | Web UI | GT-P043 | Split route bundles and add a full-screen clock and offline shell | in progress | Browser-only validation. Secure origin required for offline installation. | [#196](https://github.com/nathansottung/gps-time/pull/196) |
 | Web UI | GT-P050 | PPS history rollups and six-state timeline | in progress | Fixture-tested observed-history windows; Pi validation pending. | |
+| Feature F (aviation) | GT-P080 | Aircraft crossing forecasts and all-sky tracks | in progress | Fixture-tested 1090 MHz predictions in exact mode, capped candidate search, fresh track pairs and maneuver rejection. Pi validation pending. | [#199](https://github.com/nathansottung/gps-time/pull/199) |
+| Feature F (aviation) | GT-P081 | Satellite disk and camera-field forecasts | in progress | Fixture-tested; radiosonde decoder and Pi validation pending. | |
+| ADD | GT-P082 | Offline solar geometry, time, energy and seasons | in progress | Reference fixtures pass; WMM and global greyline overlay pending. | |
+| EXT | GT-P090 | Weather source and declarative receiver modules | in progress | Fixture-tested weather snapshots and generator profiles; hardware pending. | |
 | Review | GPS-032 | Generator assumes Pi 4 | in progress | GT-P021 adds a board target and Pi 5 UART and temperature handling. Pending broader Pi 5 validation. |  |
 | Repo |  | Dependabot weekly: pip, pnpm, GitHub Actions | done |  | [#17](https://github.com/nathansottung/gps-time/pull/17) |
 | Repo |  | Workflow actions pinned to commit SHAs; CI guard | done |  | [#18](https://github.com/nathansottung/gps-time/pull/18) |
