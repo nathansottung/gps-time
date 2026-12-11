@@ -2486,3 +2486,8 @@ and Moon disk checks and a camera-field trail. Radiosonde support is pending.
 
 Added modeled solar time, geometry, irradiance, energy and seasons, plus a
 local civil greyline indicator and privacy-aware Maidenhead locator.
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.

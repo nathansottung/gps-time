@@ -835,5 +835,7 @@ candidates, the two apparent celestial positions and a bounded set of projected
 aircraft paths. Points are `[azimuth, altitude]` in degrees. A candidate includes
 time to closest approach, separation, geometric disk radius and an approximate
 angular uncertainty. The response carries no observer coordinates.
-Hidden mode returns an empty HTTP 204. Rounded mode computes from the rounded station position. See
+Hidden mode returns an empty HTTP 204. Rounded mode returns an unavailable
+response with the reason “Transit forecasts need exact location mode.” Neither
+mode includes sky tracks or candidate data. See
 [aircraft crossings](../deploy/aircraft-transits.md) for observation limits.
