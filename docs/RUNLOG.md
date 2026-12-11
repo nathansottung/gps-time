@@ -22,7 +22,7 @@
 | GT-P043 | `gt-p043-web-bundle` | Route chunks, kiosk clock and offline app shell | Browser checks | [GT-P043](handoff/GT-P043.md) |
 | GT-P050 | `gt-p050-pps-history` | PPS uptime, outage rollups and state history | Fixture-tested, Pi validation pending | [GT-P050](handoff/GT-P050.md) |
 | GT-P080 | `gt-p080-aircraft-transits` | Local ADS-B aircraft crossing forecast and sky paths | Fixture validation, Pi validation pending | [GT-P080](handoff/GT-P080.md) |
-| GT-P080 follow-up | `gt-p080-followups` | Transit privacy, fresh track pairs and maneuver limits | Fixture-tested, Pi validation pending | [Handoff](handoff/GT-P080-FOLLOWUP.md) |
+| GT-P080 follow-up | `gt-p080-followups` | Exact-mode transit forecasts, capped candidate search, fresh tracks and maneuver limits | Fixture-tested, Pi validation pending | [Handoff](handoff/GT-P080-FOLLOWUP.md) |
 | GT-P081 | `gt-p081-sky-transits` | Satellite disk and camera-field forecasts | Radiosonde decoder pending | [GT-P081](handoff/GT-P081.md) |
 | GT-P082 | `gt-p082-solar-extras` | Modeled solar time, geometry, energy and seasons | WMM coefficient pack pending | [GT-P082](handoff/GT-P082.md) |
 | GT-P090 | `gt-p090-weather-receivers` | Example weather source and declarative receiver profiles | Fixtures covered, hardware pending | [GT-P090](handoff/GT-P090.md) |

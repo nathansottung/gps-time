@@ -2515,3 +2515,8 @@ Synthetic fixture passes; reference catalog and trust modules pending. See [hand
 ## GT-P102 — Modeled acoustic thunder range from paired timestamps
 
 Synthetic fixture passes; weather and VLF acquisition pending. See [handoff](../handoff/GT-P102.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.
