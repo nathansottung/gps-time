@@ -111,3 +111,16 @@ On Windows (desktop demo) the sandbox isn't available. `python -m gps_time_pi.mo
 - [`modules/analysis-tower-delay-check/`](https://github.com/nathansottung/gps-time/blob/main/modules/analysis-tower-delay-check/README.md), the first `analysis`: measured against predicted tower delays, from PPS-marker-timed observation files. It finds the ATSC A/53 field sync, and does FM correlation between two sites' captures (TDOA, where the unknown emission time cancels). Needs numpy (a station dependency).
   - It emits `result/1` with inferred verdicts that never name a cause.
   - The host runs only `source` entries, so an analysis runs from its own command line: `python -m tower_delay_check demo` (from its folder).
+
+## Worked weather source and receiver profiles
+
+The `source-weather` module reads an atomic local sensor snapshot, validates
+the timestamp and units, and emits observed measurements. Its module README
+walks through the snapshot contract and setup. The examples work without
+network access in fixture mode.
+
+Receiver modules are declarative manifests in the bundled module directory.
+Select `hackergadgets-aio`, `zed-f9p`, or `zed-f9t` in the configuration
+generator. The ZED-F9 USB profiles default to NMEA-only until the operator
+supplies a wired and verified PPS GPIO. The templates do not configure
+receiver firmware or identify the attached device.
