@@ -13,6 +13,7 @@ MAX_TURN_DEG = 8
 MAX_CLIMB_FPM = 1200
 KNOT_MPS = 1852 / 3600
 FOOT_M = 0.3048
+MAX_SEARCH_MARGIN_DEG = 0.75
 
 
 def _number(value, low, high):
@@ -198,7 +199,7 @@ def forecast(rows, site, age, bodies, confirmed=()):
             # An illustrative envelope, not a calibrated probability or ADS-B integrity bound.
             uncertainty = angular_uncertainty(t, delay, reference_range, rate_known)
             margin = measure(t)
-            if margin > uncertainty:
+            if margin > min(uncertainty, MAX_SEARCH_MARGIN_DEG):
                 continue
             _, radius = body(t)
             candidates.append({"aircraft": ident, "body": name, "in_s": round(t, 1),

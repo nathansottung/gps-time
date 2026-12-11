@@ -2503,3 +2503,8 @@ Synthetic fixture passes; field calibration pending. See [handoff](../handoff/GT
 ## GT-P093 — Offline versioned reference-pack installer library
 
 Fixture-tested integrity and install; dataset and consumers pending. See [handoff](../handoff/GT-P093.md).
+
+## GT-P080 review fixes
+
+Aircraft forecasts require exact location mode. The candidate search extends
+at most 0.75° beyond the disk edge as modeled uncertainty grows.

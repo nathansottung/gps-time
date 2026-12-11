@@ -503,7 +503,7 @@ Future, unscheduled work outside this table: `roadmap/ROADMAP-DESKTOP-FIELD-APP.
 | Repo | GT-P041 | Verify release bootstrap before station installation | in progress | Offline bootstrap dry run covered. Image build stage and clean-image validation pending. | [#194](https://github.com/nathansottung/gps-time/pull/194) |
 | Web UI | GT-P043 | Split route bundles and add a full-screen clock and offline shell | in progress | Browser-only validation. Secure origin required for offline installation. | [#196](https://github.com/nathansottung/gps-time/pull/196) |
 | Web UI | GT-P050 | PPS history rollups and six-state timeline | in progress | Fixture-tested observed-history windows; Pi validation pending. | |
-| Feature F (aviation) | GT-P080 | Aircraft crossing forecasts and all-sky tracks | in progress | Fixture-tested 1090 MHz predictions, rounded observer, fresh track pairs and maneuver rejection. Pi validation pending. | |
+| Feature F (aviation) | GT-P080 | Aircraft crossing forecasts and all-sky tracks | in progress | Fixture-tested 1090 MHz predictions in exact mode, capped candidate search, fresh track pairs and maneuver rejection. Pi validation pending. | [#199](https://github.com/nathansottung/gps-time/pull/199) |
 | Feature F (aviation) | GT-P081 | Satellite disk and camera-field forecasts | in progress | Fixture-tested; radiosonde decoder and Pi validation pending. | |
 | ADD | GT-P082 | Offline solar geometry, time, energy and seasons | in progress | Reference fixtures pass; WMM and global greyline overlay pending. | |
 | EXT | GT-P090 | Weather source and declarative receiver modules | in progress | Fixture-tested weather snapshots and generator profiles; hardware pending. | |
