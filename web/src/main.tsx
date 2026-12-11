@@ -11,3 +11,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </StationProvider>
   </React.StrictMode>,
 )
+
+if (import.meta.env.PROD && window.isSecureContext && 'serviceWorker' in navigator) {
+  // The app still works if this browser disables service workers.
+  void navigator.serviceWorker.register(new URL('./service-worker.js', document.baseURI)).catch(() => {})
+}

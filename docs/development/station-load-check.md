@@ -20,7 +20,7 @@ a conclusion. No release soak criteria are changed.
 
 For an offline review, export cumulative missed-pulse samples and timestamped
 CPU, USB, SDR, Web SDR and log-flush observations into the format shown in
-[the synthetic fixture](../../tests/fixtures/missed_pulse_report.json). Use
+[the synthetic fixture](https://github.com/nathansottung/gps-time/blob/main/tests/fixtures/missed_pulse_report.json). Use
 the same time basis for every source. Point observations have a start time
 only. Session observations have start and end times.
 

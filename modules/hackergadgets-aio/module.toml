@@ -1,0 +1,28 @@
+name = "hackergadgets-aio"
+version = "0.1.0"
+types = ["receiver"]
+maturity = "experimental"
+interface = "1.0"
+summary = "Generator receiver profile for hackergadgets-aio"
+
+[hardware]
+required = "hackergadgets-aio receiver and board-appropriate connections"
+
+[timing]
+needed = "none"
+if_worse = "Without a connected and explicitly configured PPS pin this profile uses NMEA-only timing."
+
+[permissions]
+network = false
+devices = []
+storage = "none"
+
+[licence]
+code = "MIT"
+
+[receiver]
+uart = "/dev/ttyAMA0"
+pps = 6
+rtc = "pcf85063a"
+board = "pi5"
+note = "HackerGadgets RTL-SDR + LoRa + GPS + RTC HAT (not verified on hardware)"
