@@ -1,6 +1,6 @@
 # Module interfaces
 
-Code: [`gps_time_pi/modkit/interfaces.py`](../../gps_time_pi/modkit/interfaces.py). Interface version **1.0.0**.
+Code: [`gps_time_pi/modkit/interfaces.py`](https://github.com/nathansottung/gps-time/blob/main/gps_time_pi/modkit/interfaces.py). Interface version **1.0.0**.
 
 ## Versioning
 

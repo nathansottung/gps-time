@@ -1,6 +1,6 @@
 # Module data schemas
 
-Versioned JSON Schema files in [`schemas/`](../../schemas/). A breaking change needs a new version file (`*.v2.json`); old versions stay.
+Versioned JSON Schema files in [`schemas/`](https://github.com/nathansottung/gps-time/tree/main/schemas). A breaking change needs a new version file (`*.v2.json`); old versions stay.
 
 | File | What | Checked by |
 |---|---|---|

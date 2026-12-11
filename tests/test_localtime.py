@@ -160,7 +160,7 @@ class TestDisplayOnly(unittest.TestCase):
 
     def test_lookup_library_is_pinned(self):
         req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
-        self.assertRegex(req, r"(?m)^tzfpy==\d+\.\d+\.\d+$")
+        self.assertRegex(req, r"(?m)^tzfpy==\d+\.\d+\.\d+(?: \\)?$")
 
 
 if __name__ == "__main__":

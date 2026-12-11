@@ -5,7 +5,8 @@ DEST=/opt/gps-time-pi
 EPH_URL="https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp"
 EPH=$DEST/gps_time_pi/data/de440s.bsp
 
-VENV=$DEST/venv
+PROGRAM=/opt/gps-time-runtime
+VENV=$PROGRAM/venv
 
 echo "== Preflight =="
 # Stop before changing anything if the station's base isn't there (review
@@ -41,13 +42,28 @@ echo "== Installing Python dependencies (venv: $VENV) =="
 # apt-managed Python packages are never touched (review GPS-020).
 apt-get update >/dev/null
 apt-get install -y python3-venv >/dev/null
-mkdir -p $DEST
+mkdir -p "$DEST"
+# Privileged entry points never import from the station-writable state directory.
+if [ -L "$PROGRAM" ] || { [ -e "$PROGRAM" ] && [ "$(stat -c '%u:%a' "$PROGRAM")" != 0:755 ]; }; then
+  echo "Unexpected ownership or mode on $PROGRAM. Refusing to execute from it." >&2
+  exit 1
+fi
+mkdir -p -m 0755 "$PROGRAM"
 # Recreate the venv if its interpreter no longer runs (e.g. after an OS Python upgrade).
-if [ -x "$VENV/bin/python" ] && ! "$VENV/bin/python" -c "import sys" 2>/dev/null; then
+if [ -x "$VENV/bin/python" ] && ! "$VENV/bin/python" -I -c "import sys" 2>/dev/null; then
   rm -rf "$VENV"
 fi
-[ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
-"$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -r requirements.txt
+[ -x "$VENV/bin/python" ] || python3 -I -m venv "$VENV"
+"$VENV/bin/python" -I -m pip install --quiet --disable-pip-version-check -r requirements.txt
+
+# Put the trusted package on the isolated interpreter's search path.
+rm -rf "$PROGRAM/gps_time_pi" "$PROGRAM/schemas" "$PROGRAM/modules" "$PROGRAM/scripts"
+cp -r gps_time_pi schemas modules scripts "$PROGRAM/"
+find "$PROGRAM/gps_time_pi" "$PROGRAM/modules" -name __pycache__ -type d -prune -exec rm -rf {} +
+chown -R root:root "$PROGRAM/gps_time_pi" "$PROGRAM/schemas" "$PROGRAM/modules" "$PROGRAM/scripts"
+chmod -R a+rX,go-w "$PROGRAM/gps_time_pi" "$PROGRAM/schemas" "$PROGRAM/modules" "$PROGRAM/scripts"
+site_dir=$("$VENV/bin/python" -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+printf '%s\n' "$PROGRAM" > "$site_dir/gps-time-runtime.pth"
 
 echo "== Copying application to $DEST =="
 # The legacy pages were retired after v1.4.0: remove their files from an upgraded
@@ -120,6 +136,7 @@ cp -r scripts $DEST/
 # Archives (ZIP in particular) may drop execute bits; set them explicitly.
 # Units also invoke logsync.sh via /bin/bash, so either alone is sufficient.
 chmod 0755 $DEST/scripts/*.sh
+chmod 0755 "$PROGRAM"/scripts/*.sh
 cp system/gps-time-pi-logsync.service system/gps-time-pi-logflush.service system/gps-time-pi-logflush.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now gps-time-pi-logsync.service gps-time-pi-logflush.timer
@@ -219,11 +236,11 @@ echo "== Admin token =="
 if [ ! -f "$DEST/admin-token.sha256" ]; then
   # --tty-only: the token goes to the terminal (/dev/tty) only, never to stdout,
   # so `install.sh | tee install.log` or a captured deploy log never holds it.
-  if (cd "$DEST" && python3 -m gps_time_pi.admin_token --tty-only --path "$DEST/admin-token.sha256" --group gps-time); then
+  if "$VENV/bin/python" -I -m gps_time_pi.admin_token --tty-only --path "$DEST/admin-token.sha256" --group gps-time; then
     echo "Keep the token shown above: admin actions and settings changes in the web UI need it."
   else
     echo "Admin token not created (no terminal). Admin actions stay disabled until you run, on the station:"
-    echo "  cd $DEST && sudo python3 -m gps_time_pi.admin_token --tty-only --path $DEST/admin-token.sha256 --group gps-time"
+    echo "  sudo $VENV/bin/python -I -m gps_time_pi.admin_token --tty-only --path $DEST/admin-token.sha256 --group gps-time"
   fi
   echo "Rotate it any time with the same command."
 else
@@ -233,7 +250,7 @@ fi
 echo "== Station key (signs observation files) =="
 # Ed25519, made once and never replaced: the station's identity in observation
 # files. Private key 0600, owned by gps-time; the module user can't read it.
-(cd "$DEST" && "$VENV/bin/python" -m gps_time_pi.station_key --path "$DEST/station-key" generate --owner gps-time)   || echo "Warning: the station key could not be created; observation files will be unsigned."
+"$VENV/bin/python" -I -m gps_time_pi.station_key --path "$DEST/station-key" generate --owner gps-time   || echo "Warning: the station key could not be created; observation files will be unsigned."
 
 echo "== Installing service =="
 cp gps-time-pi.service /etc/systemd/system/
@@ -246,7 +263,7 @@ echo "== Self-check as the service user =="
 # unavailable (missing or unreadable ephemeris, a broken NumPy/Skyfield).
 # A warning only: astronomy never blocks the timing pages.
 if command -v runuser >/dev/null 2>&1; then
-  (cd "$DEST" && runuser -u gps-time -- "$VENV/bin/python" -c '
+  (export GTP_EPHEMERIS="$EPH"; runuser -u gps-time -- "$VENV/bin/python" -I -c '
 from gps_time_pi import astro
 s = astro.STATUS
 print("Astronomy: available" if s["available"] else "Astronomy: UNAVAILABLE - " + str(s["reason"]))') \
