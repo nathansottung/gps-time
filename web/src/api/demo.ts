@@ -151,6 +151,7 @@ export function demoApi(): StationApi {
     },
     sdr: () => delay(demoSdr()),
     websdr: () => delay(demoWebSdr()),
+    satelliteTransits: () => delay({ available: false as const, reason: "Forecasts require a live station and cached satellite elements." }),
     aircraftTransits: () => delay({ available: false as const, reason: 'Forecasts require a live station and local readsb data.' }),
     aircraftMap: () => delay({ installed: true, url: '/tar1090/', state: 'live' as const, aircraft_json_age_s: 0.7, aircraft: 14,
                                station_marker: true, location_display: 'exact' as const,

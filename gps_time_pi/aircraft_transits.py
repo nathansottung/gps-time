@@ -1,15 +1,19 @@
 """Short-horizon, topocentric forecasts from local readsb tracks."""
 
 import math
+import threading
 from datetime import datetime, timezone
 
 from . import astro, tar1090
 
 HORIZON_S = 90
 STEP_S = 2
-MAX_AGE_S = 12
+MAX_AGE_S = 10
+MAX_TURN_DEG = 8
+MAX_CLIMB_FPM = 1200
 KNOT_MPS = 1852 / 3600
 FOOT_M = 0.3048
+MAX_SEARCH_MARGIN_DEG = 0.75
 
 
 def _number(value, low, high):
@@ -17,14 +21,78 @@ def _number(value, low, high):
 
 
 def observer_site(config):
-    """The forecast is available only from a surveyed observer in exact mode."""
+    """The forecast is available only from a surveyed observer in a location-sharing mode."""
     site = config.get("site")
-    if config.get("location_display") != "exact" or not isinstance(site, dict):
+    mode = config.get("location_display", "exact")
+    if mode not in ("exact", "rounded") or not isinstance(site, dict):
         return None
     if (_number(site.get("lat"), -90, 90) and _number(site.get("lon"), -180, 180)
             and _number(site.get("alt_hae"), -500, 9000)):
+        if mode == "rounded":
+            return {"lat": round(site["lat"], 1), "lon": round(site["lon"], 1),
+                    "alt_hae": round(site["alt_hae"], -1)}
         return {key: site[key] for key in ("lat", "lon", "alt_hae")}
     return None
+
+
+class TrackHistory:
+    """Bounded, in-memory history keyed by decoder aircraft ID."""
+
+    def __init__(self):
+        self._previous = {}
+        self._lock = threading.Lock()
+
+    def observe(self, rows, stamp, now):
+        usable, confirmed = [], set()
+        with self._lock:
+            self._previous = {key: value for key, value in self._previous.items()
+                              if 0 <= now - value[0] <= MAX_AGE_S}
+            for row in rows[:400]:
+                if not isinstance(row, dict):
+                    continue
+                ident = row.get("hex")
+                seen = row.get("seen_pos")
+                lat, lon = row.get("lat"), row.get("lon")
+                alt, track, rate = row.get("alt_geom"), row.get("track"), row.get("geom_rate")
+                if not (isinstance(ident, str) and 0 < len(ident) <= 12
+                        and _number(seen, 0, MAX_AGE_S) and 0 <= now - stamp + seen <= MAX_AGE_S
+                        and _number(lat, -90, 90) and _number(lon, -180, 180)
+                        and _number(alt, -2000, 65000) and _number(track, 0, 360)
+                        and row.get("alt_baro") != "ground"):
+                    continue
+                at = stamp - seen
+                position = (lat, lon)
+                previous = self._previous.get(ident)
+                stable = None
+                if previous is not None:
+                    before, old_position, old_alt, old_track, old_stable = previous
+                    if at < before:
+                        continue
+                    if position == old_position or at - before < 0.5:
+                        stable = old_stable
+                    else:
+                        turn = abs((track - old_track + 180) % 360 - 180)
+                        climb = abs(alt - old_alt) * 60 / (at - before)
+                        stable = turn <= MAX_TURN_DEG and climb <= MAX_CLIMB_FPM
+                if previous is None or (position != previous[1] and at - previous[0] >= 0.5):
+                    self._previous[ident] = at, position, alt, track, stable
+                if stable is False or (_number(rate, -12000, 12000) and abs(rate) > MAX_CLIMB_FPM):
+                    continue
+                usable.append(row)
+                if stable is True:
+                    confirmed.add(ident)
+            if len(self._previous) > 400:
+                self._previous = dict(sorted(self._previous.items(), key=lambda item: item[1][0])[-400:])
+        return usable, confirmed
+
+
+_HISTORY = TrackHistory()
+
+
+def angular_uncertainty(seconds, age, reference_range, rate_known):
+    """Use a fixed conservative range so the angular allowance grows with lead time."""
+    growth_mps = 4 if rate_known else 10
+    return math.degrees(math.atan2(35 + growth_mps * (seconds + age), reference_range))
 
 
 def _ecef(lat, lon, height):
@@ -88,7 +156,7 @@ def _position(start, velocity, seconds):
     return tuple(x + seconds * v for x, v in zip(start, velocity))
 
 
-def forecast(rows, site, age, bodies):
+def forecast(rows, site, age, bodies, confirmed=()):
     tracks = []
     for row in rows[:400]:
         if isinstance(row, dict) and (track := project(row, site, age)) is not None:
@@ -103,6 +171,11 @@ def forecast(rows, site, age, bodies):
             points = [_angles(_position(start, velocity, t)) for t in range(0, HORIZON_S + 1, 10)]
             if any(alt > 0 for _, alt in points):
                 paths.append({"aircraft": ident, "points": points})
+        if row.get("hex") not in confirmed:
+            continue
+        speed_squared = _dot(velocity, velocity)
+        nearest_t = max(0, min(HORIZON_S, -_dot(start, velocity) / speed_squared)) if speed_squared else 0
+        reference_range = max(100, math.hypot(*_position(start, velocity, nearest_t)))
         for name, body in bodies.items():
             def measure(t):
                 target, radius = body(t)
@@ -124,10 +197,9 @@ def forecast(rows, site, age, bodies):
             t = min((grid[best], (lo + hi)/2), key=measure)
             pos = _position(start, velocity, t)
             # An illustrative envelope, not a calibrated probability or ADS-B integrity bound.
-            error_m = 35 + (4 if rate_known else 10) * (t + delay)
-            uncertainty = math.degrees(math.atan2(error_m, math.hypot(*pos)))
+            uncertainty = angular_uncertainty(t, delay, reference_range, rate_known)
             margin = measure(t)
-            if margin > min(uncertainty, 0.75):
+            if margin > min(uncertainty, MAX_SEARCH_MARGIN_DEG):
                 continue
             _, radius = body(t)
             candidates.append({"aircraft": ident, "body": name, "in_s": round(t, 1),
@@ -138,7 +210,7 @@ def forecast(rows, site, age, bodies):
     return sorted(candidates, key=lambda c: c["in_s"])[:20], paths
 
 
-def predict(site, now):
+def predict(site, now, history=_HISTORY):
     tick = datetime.fromtimestamp(now, timezone.utc)
     if not astro.STATUS["available"] or not astro.date_supported(tick.date()):
         return {"available": False, "reason": "Sun and Moon ephemeris is unavailable for the current date."}
@@ -150,6 +222,7 @@ def predict(site, now):
     rows = doc.get("aircraft")
     if not _number(stamp, now - MAX_AGE_S, now + 1) or not isinstance(rows, list):
         return {"available": False, "reason": "Local aircraft positions are stale or unavailable."}
+    rows, confirmed = history.observe(rows, stamp, now)
     bodies = {}
     markers = []
     for name, samples in astro.transit_disks(site, tick, HORIZON_S).items():
@@ -160,6 +233,6 @@ def predict(site, now):
             return tuple(a + k*(b-a) for a, b in zip(start, end)), first[2] + k*(last[2]-first[2])
         bodies[name] = at
         markers.append({"body": name, "point": [round(first[1], 3), round(first[0], 3)]})
-    candidates, paths = forecast(rows, site, max(0, now - stamp), bodies)
+    candidates, paths = forecast(rows, site, max(0, now - stamp), bodies, confirmed)
     return {"available": True, "generated_utc": tick.isoformat(), "horizon_s": HORIZON_S,
             "provenance": "predicted", "candidates": candidates, "tracks": paths, "bodies": markers}
